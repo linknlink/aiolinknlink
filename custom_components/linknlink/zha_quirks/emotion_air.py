@@ -31,6 +31,7 @@ for 2 s (it does not wait for the release edge).
 
 from __future__ import annotations
 
+import asyncio
 import logging
 import struct
 
@@ -45,6 +46,7 @@ from zhaquirks.const import (
     TRIPLE_PRESS,
     ZHA_SEND_EVENT,
 )
+from zigpy.exceptions import DeliveryError
 from zigpy.profiles import zha
 from zigpy.zcl import foundation
 from zigpy.zcl.clusters.general import (
@@ -183,6 +185,41 @@ AIR_CONFIG_CMD_GET = 0x02
 AIR_CONFIG_CMD_STATUS = 0x81
 AIR_CONFIG_CMD_GET_RSP = 0x82
 AIR_CONFIG_PAYLOAD_FMT = "<BHBBHBHHHH"
+# The device only listens during the ~10s window it opens after a button
+# press, so a single attempt is easily missed.
+SET_CONFIG_RETRIES = 3
+SET_CONFIG_RETRY_DELAY = 1.0
+
+
+class AirConfigParams(t.Struct):
+    """Fixed 16-byte SET_CONFIG / GET_CONFIG_RSP body used by firmware."""
+
+    format_version: t.uint8_t
+    mask: t.uint16_t
+    freq: t.uint8_t
+    trith: t.uint8_t
+    absence_timeout: t.uint16_t
+    radar_enable: t.uint8_t
+    lx_interval: t.uint16_t
+    sht_interval: t.uint16_t
+    lx_thread1: t.uint16_t
+    lx_thread2: t.uint16_t
+
+
+class AirConfigStatusPayload(t.Struct):
+    """CONFIG_STATUS / GET_CONFIG_RSP payload: status + 16-byte params."""
+
+    status: t.uint8_t
+    format_version: t.uint8_t
+    mask: t.uint16_t
+    freq: t.uint8_t
+    trith: t.uint8_t
+    absence_timeout: t.uint16_t
+    radar_enable: t.uint8_t
+    lx_interval: t.uint16_t
+    sht_interval: t.uint16_t
+    lx_thread1: t.uint16_t
+    lx_thread2: t.uint16_t
 
 
 class RadarFrequency(t.enum8):
@@ -233,7 +270,7 @@ class AirConfigCluster(CustomCluster):
 
         set_config = foundation.ZCLCommandDef(
             id=AIR_CONFIG_CMD_SET,
-            schema={"payload": t.LVBytes},
+            schema={"payload": AirConfigParams},
             direction=foundation.Direction.Client_to_Server,
             is_manufacturer_specific=True,
         )
@@ -249,13 +286,13 @@ class AirConfigCluster(CustomCluster):
 
         config_status = foundation.ZCLCommandDef(
             id=AIR_CONFIG_CMD_STATUS,
-            schema={"payload": t.LVBytes},
+            schema={"payload": AirConfigStatusPayload},
             direction=foundation.Direction.Server_to_Client,
             is_manufacturer_specific=True,
         )
         get_config_rsp = foundation.ZCLCommandDef(
             id=AIR_CONFIG_CMD_GET_RSP,
-            schema={"payload": t.LVBytes},
+            schema={"payload": AirConfigStatusPayload},
             direction=foundation.Direction.Server_to_Client,
             is_manufacturer_specific=True,
         )
@@ -264,44 +301,122 @@ class AirConfigCluster(CustomCluster):
         value = self._attr_cache.get(attr_id)
         return default if value is None else int(value)
 
+    def _apply_params(
+        self,
+        *,
+        format_version: int,
+        freq: int,
+        trith: int,
+        absence_timeout: int,
+        radar_enable: int,
+        lx_interval: int,
+        sht_interval: int,
+        lx_thread1: int,
+        lx_thread2: int,
+        **_ignored,
+    ) -> None:
+        if format_version != AIR_CONFIG_PROTOCOL_VERSION:
+            _LOGGER.warning("Unexpected air config version %s", format_version)
+        self._update_attribute(0x0000, format_version)
+        values = (
+            freq,
+            trith,
+            absence_timeout,
+            radar_enable,
+            lx_interval,
+            sht_interval,
+            lx_thread1,
+            lx_thread2,
+        )
+        for attr_id, value in zip(self._FIELD_ORDER, values, strict=False):
+            self._update_attribute(attr_id, value)
+
     def _decode(self, data: bytes) -> None:
+        """Accept either raw 16-byte params or status+params (17 bytes)."""
         if len(data) == struct.calcsize(AIR_CONFIG_PAYLOAD_FMT) + 1:
             status, data = data[0], data[1:]
             if status != foundation.Status.SUCCESS:
                 _LOGGER.warning("eMotion Air config rejected: %s", status)
+                return
         if len(data) != struct.calcsize(AIR_CONFIG_PAYLOAD_FMT):
+            _LOGGER.debug("Ignoring unexpected air config payload len=%s", len(data))
             return
         version, _mask, *values = struct.unpack(AIR_CONFIG_PAYLOAD_FMT, data)
-        if version != AIR_CONFIG_PROTOCOL_VERSION:
-            _LOGGER.warning("Unexpected air config version %s", version)
-        self._update_attribute(0x0000, version)
-        for attr_id, value in zip(self._FIELD_ORDER, values, strict=False):
-            self._update_attribute(attr_id, value)
+        self._apply_params(
+            format_version=version,
+            freq=values[0],
+            trith=values[1],
+            absence_timeout=values[2],
+            radar_enable=values[3],
+            lx_interval=values[4],
+            sht_interval=values[5],
+            lx_thread1=values[6],
+            lx_thread2=values[7],
+        )
 
     def handle_cluster_request(self, hdr, args, *, dst_addressing=None):
         """Decode CONFIG_STATUS / GET_CONFIG_RSP from the device."""
         if hdr.command_id not in (AIR_CONFIG_CMD_STATUS, AIR_CONFIG_CMD_GET_RSP):
             return
-        try:
-            payload = args[0]
-        except (IndexError, TypeError):
-            payload = getattr(args, "payload", None)
-        if payload is not None:
-            self._decode(bytes(payload))
+        payload = None
+        if args is not None:
+            try:
+                payload = args[0]
+            except (IndexError, TypeError, KeyError):
+                payload = getattr(args, "payload", None)
+        if payload is None:
+            return
+        if isinstance(payload, AirConfigStatusPayload):
+            if payload.status != foundation.Status.SUCCESS:
+                _LOGGER.warning("eMotion Air config rejected: %s", payload.status)
+                return
+            self._apply_params(
+                format_version=int(payload.format_version),
+                freq=int(payload.freq),
+                trith=int(payload.trith),
+                absence_timeout=int(payload.absence_timeout),
+                radar_enable=int(payload.radar_enable),
+                lx_interval=int(payload.lx_interval),
+                sht_interval=int(payload.sht_interval),
+                lx_thread1=int(payload.lx_thread1),
+                lx_thread2=int(payload.lx_thread2),
+            )
+            return
+        if isinstance(payload, AirConfigParams):
+            self._apply_params(
+                format_version=int(payload.format_version),
+                freq=int(payload.freq),
+                trith=int(payload.trith),
+                absence_timeout=int(payload.absence_timeout),
+                radar_enable=int(payload.radar_enable),
+                lx_interval=int(payload.lx_interval),
+                sht_interval=int(payload.sht_interval),
+                lx_thread1=int(payload.lx_thread1),
+                lx_thread2=int(payload.lx_thread2),
+            )
+            return
+        self._decode(bytes(payload))
 
     async def read_attributes(self, attributes, allow_cache=False, only_cache=False, manufacturer=None, **kwargs):
         """Refresh the whole parameter block, then serve from cache."""
         if not only_cache:
             try:
-                await super().command(AIR_CONFIG_CMD_GET, manufacturer=self.endpoint.manufacturer_id)
+                await super().command(
+                    AIR_CONFIG_CMD_GET,
+                    manufacturer=manufacturer if manufacturer is not None else self.endpoint.manufacturer_id,
+                )
             except Exception:
-                _LOGGER.debug("eMotion Air GET_CONFIG failed")
+                _LOGGER.debug("eMotion Air GET_CONFIG failed", exc_info=True)
         return await super().read_attributes(
             attributes, allow_cache=True, only_cache=True, manufacturer=manufacturer, **kwargs
         )
 
     async def write_attributes(self, attributes, manufacturer=None, **kwargs):
-        """Translate attribute writes into a SET_CONFIG command."""
+        """Translate attribute writes into a SET_CONFIG command.
+
+        Must return WriteAttributesStatusRecord lists. Returning the raw ZCL
+        command Status makes HA fail with: 'uint8_t' object is not iterable.
+        """
         mask = 0
         values = {}
         for name_or_id, value in attributes.items():
@@ -312,18 +427,63 @@ class AirConfigCluster(CustomCluster):
             mask |= bit
             values[attr.id] = int(value)
         if not mask:
-            return []
-        packed = struct.pack(
-            AIR_CONFIG_PAYLOAD_FMT,
-            AIR_CONFIG_PROTOCOL_VERSION,
-            mask,
-            *(values.get(i, self._current(i)) for i in self._FIELD_ORDER),
+            return [[]]
+
+        payload = AirConfigParams(
+            format_version=AIR_CONFIG_PROTOCOL_VERSION,
+            mask=mask,
+            freq=values.get(0x0001, self._current(0x0001)),
+            trith=values.get(0x0002, self._current(0x0002)),
+            absence_timeout=values.get(0x0003, self._current(0x0003)),
+            radar_enable=values.get(0x0004, self._current(0x0004)),
+            lx_interval=values.get(0x0005, self._current(0x0005)),
+            sht_interval=values.get(0x0006, self._current(0x0006)),
+            lx_thread1=values.get(0x0007, self._current(0x0007)),
+            lx_thread2=values.get(0x0008, self._current(0x0008)),
         )
-        _LOGGER.debug("SET_CONFIG mask=0x%04x", mask)
-        result = await super().command(AIR_CONFIG_CMD_SET, packed, manufacturer=self.endpoint.manufacturer_id)
+        _LOGGER.debug("SET_CONFIG mask=0x%04x payload=%s", mask, payload)
+
+        # The device is a sleepy end device: it only listens during the short
+        # poll window it opens after a button press. Retry a few times so a
+        # write that lands just outside the window still has a chance, instead
+        # of failing the whole service call immediately.
+        manuf = manufacturer if manufacturer is not None else self.endpoint.manufacturer_id
+        last_exc = None
+        status = foundation.Status.FAILURE
+        for attempt in range(SET_CONFIG_RETRIES):
+            try:
+                await super().command(AIR_CONFIG_CMD_SET, payload, manufacturer=manuf)
+                status = foundation.Status.SUCCESS
+                break
+            except DeliveryError as exc:
+                last_exc = exc
+                _LOGGER.debug(
+                    "SET_CONFIG not delivered (attempt %s/%s): %s",
+                    attempt + 1,
+                    SET_CONFIG_RETRIES,
+                    exc,
+                )
+                if attempt + 1 < SET_CONFIG_RETRIES:
+                    await asyncio.sleep(SET_CONFIG_RETRY_DELAY)
+            except Exception as exc:
+                last_exc = exc
+                _LOGGER.exception("eMotion Air SET_CONFIG failed")
+                break
+
+        if status != foundation.Status.SUCCESS:
+            # Surface a useful message in the HA UI rather than a bare
+            # '<Status.FAILURE: 1>', which says nothing about what to do.
+            raise DeliveryError(
+                "eMotion Air did not receive the configuration. Press the device "
+                "button once, then change the value within 10 seconds "
+                f"(last error: {last_exc})"
+            )
+
+        records = []
         for attr_id, value in values.items():
             self._update_attribute(attr_id, value)
-        return result
+            records.append(foundation.WriteAttributesStatusRecord(status, attr_id))
+        return [records]
 
 
 # v1 CustomDevice signatures were removed on purpose.
