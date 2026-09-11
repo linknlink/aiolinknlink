@@ -185,10 +185,10 @@ AIR_CONFIG_CMD_GET = 0x02
 AIR_CONFIG_CMD_STATUS = 0x81
 AIR_CONFIG_CMD_GET_RSP = 0x82
 AIR_CONFIG_PAYLOAD_FMT = "<BHBBHBHHHH"
-# The device only listens during the ~10s window it opens after a button
-# press, so a single attempt is easily missed.
+# The device is a sleepy end device polling every ~7s, so a write can wait up
+# to one poll period before it is picked up. Retry across two full periods.
 SET_CONFIG_RETRIES = 3
-SET_CONFIG_RETRY_DELAY = 1.0
+SET_CONFIG_RETRY_DELAY = 8.0
 
 
 class AirConfigParams(t.Struct):
@@ -443,10 +443,9 @@ class AirConfigCluster(CustomCluster):
         )
         _LOGGER.debug("SET_CONFIG mask=0x%04x payload=%s", mask, payload)
 
-        # The device is a sleepy end device: it only listens during the short
-        # poll window it opens after a button press. Retry a few times so a
-        # write that lands just outside the window still has a chance, instead
-        # of failing the whole service call immediately.
+        # The device is a sleepy end device: the coordinator buffers the frame
+        # until the next poll. Retry so a write that arrives just as the
+        # buffered transaction expires still gets through.
         manuf = manufacturer if manufacturer is not None else self.endpoint.manufacturer_id
         last_exc = None
         status = foundation.Status.FAILURE
@@ -474,8 +473,8 @@ class AirConfigCluster(CustomCluster):
             # Surface a useful message in the HA UI rather than a bare
             # '<Status.FAILURE: 1>', which says nothing about what to do.
             raise DeliveryError(
-                "eMotion Air did not receive the configuration. Press the device "
-                "button once, then change the value within 10 seconds "
+                "eMotion Air did not receive the configuration. The device may be "
+                "out of range or asleep; pressing its button wakes it up "
                 f"(last error: {last_exc})"
             )
 
