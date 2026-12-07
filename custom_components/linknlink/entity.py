@@ -31,6 +31,7 @@ SUBDEVICE_MODELS = {
     "00000000000000000000000020110100": "Single-channel light switch",
     "00000000000000000000000021110100": "Two-channel light switch",
     "00000000000000000000000022110100": "Three-channel light switch",
+    "00000000000000000000000040160100": "Smart breaker",
 }
 
 
@@ -65,6 +66,7 @@ class IbgCoordinatorEntity(CoordinatorEntity[IbgDataUpdateCoordinator]):
             name=name,
             manufacturer="LinknLink",
             model=SUBDEVICE_MODELS.get(self._subdevice.pid, f"iBG subdevice {self._subdevice.pid[-8:]}"),
+            model_id=self._subdevice.pid,
             via_device=(DOMAIN, self.coordinator.device.id),
         )
 

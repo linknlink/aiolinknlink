@@ -1,6 +1,31 @@
 # Changelog
 
-## Unreleased
+## 0.19.12 - 2026-11-25
+
+- Store each iBG subdevice's full PID in the Home Assistant device registry
+  `model_id` without changing its existing device identifier.
+
+## 0.19.11 - 2026-10-23
+
+- Keep a smart breaker on after a successful `pwr` command when the gateway's
+  Modbus feedback read fails. A successful `pwr_state` or legacy `state` read
+  still overrides the retained command.
+
+## 0.19.10 - 2026-10-23
+
+- Add PID `40160100` Modbus smart breakers as one switch. HA writes `pwr`,
+  accepts the queued command, and reads the firmware-mapped `state` on the
+  next poll. Disabled-by-default diagnostics cover the reported name, address,
+  and Modbus result.
+- Keep PID `ed140100` Modbus electricity-meter values in the engineering units
+  already scaled by the iBG, and create only the fields a meter actually
+  reports.
+
+## 0.19.9 - 2026-10-22
+
+- Release the Home Assistant integration from `feature/hacs-integration` as
+  `0.19.9`, so HACS selects this package instead of the newer library-only
+  `v0.3.3` release on `main`.
 
 ## 0.19.8 - 2026-09-10
 
