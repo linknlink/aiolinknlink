@@ -47,24 +47,12 @@ from zhaquirks.const import (
     ZHA_SEND_EVENT,
 )
 from zigpy.exceptions import DeliveryError
-from zigpy.profiles import zha
 from zigpy.zcl import foundation
-from zigpy.zcl.clusters.general import (
-    Basic,
-    Ota,
-    PollControl,
-    PowerConfiguration,
-)
-from zigpy.zcl.clusters.measurement import (
-    IlluminanceMeasurement,
-    OccupancySensing,
-    RelativeHumidity,
-    TemperatureMeasurement,
-)
 from zigpy.zcl.foundation import BaseAttributeDefs, ZCLAttributeDef
 
 _LOGGER = logging.getLogger(__name__)
 
+LINKNLINK_MANUFACTURER_CODE = 0x4231
 BUTTON_ACTION_CLUSTER_ID = 0xFC01
 WWAH_CLUSTER_ID = 0xFC57
 
@@ -115,6 +103,7 @@ class ButtonActionCluster(CustomCluster):
             type=ButtonAction,
             access="rp",
             is_manufacturer_specific=True,
+            manufacturer_code=LINKNLINK_MANUFACTURER_CODE,
         )
         cluster_revision = foundation.ZCL_CLUSTER_REVISION_ATTR
 
@@ -126,7 +115,6 @@ class ButtonActionCluster(CustomCluster):
         button_action = foundation.ZCLCommandDef(
             id=0x00,
             schema={"action_id": t.uint8_t, "action_str": t.CharacterString},
-            direction=foundation.Direction.Server_to_Client,
             is_manufacturer_specific=True,
         )
 
@@ -254,15 +242,69 @@ class AirConfigCluster(CustomCluster):
     class AttributeDefs(BaseAttributeDefs):
         """Read-only mirrors of current device parameters."""
 
-        protocol_version = ZCLAttributeDef(id=0x0000, type=t.uint8_t, access="r")
-        freq = ZCLAttributeDef(id=0x0001, type=RadarFrequency, access="rw")
-        trith = ZCLAttributeDef(id=0x0002, type=t.uint8_t, access="rw")
-        absence_timeout = ZCLAttributeDef(id=0x0003, type=t.uint16_t, access="rw")
-        radar_enable = ZCLAttributeDef(id=0x0004, type=t.Bool, access="rw")
-        lx_interval = ZCLAttributeDef(id=0x0005, type=t.uint16_t, access="rw")
-        sht_interval = ZCLAttributeDef(id=0x0006, type=t.uint16_t, access="rw")
-        lx_thread1 = ZCLAttributeDef(id=0x0007, type=t.uint16_t, access="rw")
-        lx_thread2 = ZCLAttributeDef(id=0x0008, type=t.uint16_t, access="rw")
+        protocol_version = ZCLAttributeDef(
+            id=0x0000,
+            type=t.uint8_t,
+            access="r",
+            is_manufacturer_specific=True,
+            manufacturer_code=LINKNLINK_MANUFACTURER_CODE,
+        )
+        freq = ZCLAttributeDef(
+            id=0x0001,
+            type=RadarFrequency,
+            access="rw",
+            is_manufacturer_specific=True,
+            manufacturer_code=LINKNLINK_MANUFACTURER_CODE,
+        )
+        trith = ZCLAttributeDef(
+            id=0x0002,
+            type=t.uint8_t,
+            access="rw",
+            is_manufacturer_specific=True,
+            manufacturer_code=LINKNLINK_MANUFACTURER_CODE,
+        )
+        absence_timeout = ZCLAttributeDef(
+            id=0x0003,
+            type=t.uint16_t,
+            access="rw",
+            is_manufacturer_specific=True,
+            manufacturer_code=LINKNLINK_MANUFACTURER_CODE,
+        )
+        radar_enable = ZCLAttributeDef(
+            id=0x0004,
+            type=t.Bool,
+            access="rw",
+            is_manufacturer_specific=True,
+            manufacturer_code=LINKNLINK_MANUFACTURER_CODE,
+        )
+        lx_interval = ZCLAttributeDef(
+            id=0x0005,
+            type=t.uint16_t,
+            access="rw",
+            is_manufacturer_specific=True,
+            manufacturer_code=LINKNLINK_MANUFACTURER_CODE,
+        )
+        sht_interval = ZCLAttributeDef(
+            id=0x0006,
+            type=t.uint16_t,
+            access="rw",
+            is_manufacturer_specific=True,
+            manufacturer_code=LINKNLINK_MANUFACTURER_CODE,
+        )
+        lx_thread1 = ZCLAttributeDef(
+            id=0x0007,
+            type=t.uint16_t,
+            access="rw",
+            is_manufacturer_specific=True,
+            manufacturer_code=LINKNLINK_MANUFACTURER_CODE,
+        )
+        lx_thread2 = ZCLAttributeDef(
+            id=0x0008,
+            type=t.uint16_t,
+            access="rw",
+            is_manufacturer_specific=True,
+            manufacturer_code=LINKNLINK_MANUFACTURER_CODE,
+        )
         cluster_revision = foundation.ZCL_CLUSTER_REVISION_ATTR
 
     class ServerCommandDefs(foundation.BaseCommandDefs):
@@ -271,13 +313,11 @@ class AirConfigCluster(CustomCluster):
         set_config = foundation.ZCLCommandDef(
             id=AIR_CONFIG_CMD_SET,
             schema={"payload": AirConfigParams},
-            direction=foundation.Direction.Client_to_Server,
             is_manufacturer_specific=True,
         )
         get_config = foundation.ZCLCommandDef(
             id=AIR_CONFIG_CMD_GET,
             schema={},
-            direction=foundation.Direction.Client_to_Server,
             is_manufacturer_specific=True,
         )
 
@@ -287,15 +327,18 @@ class AirConfigCluster(CustomCluster):
         config_status = foundation.ZCLCommandDef(
             id=AIR_CONFIG_CMD_STATUS,
             schema={"payload": AirConfigStatusPayload},
-            direction=foundation.Direction.Server_to_Client,
             is_manufacturer_specific=True,
         )
         get_config_rsp = foundation.ZCLCommandDef(
             id=AIR_CONFIG_CMD_GET_RSP,
             schema={"payload": AirConfigStatusPayload},
-            direction=foundation.Direction.Server_to_Client,
             is_manufacturer_specific=True,
         )
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self._rsp_event = asyncio.Event()
+        self._refresh_task: asyncio.Task[None] | None = None
 
     def _current(self, attr_id: int, default: int = 0) -> int:
         value = self._attr_cache.get(attr_id)
@@ -337,7 +380,6 @@ class AirConfigCluster(CustomCluster):
             status, data = data[0], data[1:]
             if status != foundation.Status.SUCCESS:
                 _LOGGER.warning("eMotion Air config rejected: %s", status)
-                return
         if len(data) != struct.calcsize(AIR_CONFIG_PAYLOAD_FMT):
             _LOGGER.debug("Ignoring unexpected air config payload len=%s", len(data))
             return
@@ -366,47 +408,52 @@ class AirConfigCluster(CustomCluster):
                 payload = getattr(args, "payload", None)
         if payload is None:
             return
-        if isinstance(payload, AirConfigStatusPayload):
-            if payload.status != foundation.Status.SUCCESS:
+        try:
+            if isinstance(payload, AirConfigStatusPayload) and payload.status != foundation.Status.SUCCESS:
                 _LOGGER.warning("eMotion Air config rejected: %s", payload.status)
+            if isinstance(payload, (AirConfigStatusPayload, AirConfigParams)):
+                self._apply_params(
+                    format_version=int(payload.format_version),
+                    freq=int(payload.freq),
+                    trith=int(payload.trith),
+                    absence_timeout=int(payload.absence_timeout),
+                    radar_enable=int(payload.radar_enable),
+                    lx_interval=int(payload.lx_interval),
+                    sht_interval=int(payload.sht_interval),
+                    lx_thread1=int(payload.lx_thread1),
+                    lx_thread2=int(payload.lx_thread2),
+                )
                 return
-            self._apply_params(
-                format_version=int(payload.format_version),
-                freq=int(payload.freq),
-                trith=int(payload.trith),
-                absence_timeout=int(payload.absence_timeout),
-                radar_enable=int(payload.radar_enable),
-                lx_interval=int(payload.lx_interval),
-                sht_interval=int(payload.sht_interval),
-                lx_thread1=int(payload.lx_thread1),
-                lx_thread2=int(payload.lx_thread2),
+            self._decode(bytes(payload))
+        finally:
+            self._rsp_event.set()
+
+    async def _refresh_config(self, manufacturer=None) -> None:
+        """Send GET_CONFIG and wait for the sleepy device's response."""
+        self._rsp_event.clear()
+        try:
+            await super().command(
+                AIR_CONFIG_CMD_GET,
+                manufacturer=manufacturer if manufacturer is not None else self.endpoint.manufacturer_id,
+                expect_reply=False,
             )
-            return
-        if isinstance(payload, AirConfigParams):
-            self._apply_params(
-                format_version=int(payload.format_version),
-                freq=int(payload.freq),
-                trith=int(payload.trith),
-                absence_timeout=int(payload.absence_timeout),
-                radar_enable=int(payload.radar_enable),
-                lx_interval=int(payload.lx_interval),
-                sht_interval=int(payload.sht_interval),
-                lx_thread1=int(payload.lx_thread1),
-                lx_thread2=int(payload.lx_thread2),
-            )
-            return
-        self._decode(bytes(payload))
+            async with asyncio.timeout(35.0):
+                await self._rsp_event.wait()
+        except TimeoutError:
+            _LOGGER.debug("eMotion Air GET_CONFIG response not received in time")
+        except Exception:
+            _LOGGER.debug("eMotion Air GET_CONFIG failed", exc_info=True)
 
     async def read_attributes(self, attributes, allow_cache=False, only_cache=False, manufacturer=None, **kwargs):
         """Refresh the whole parameter block, then serve from cache."""
         if not only_cache:
+            if self._refresh_task is None or self._refresh_task.done():
+                self._refresh_task = asyncio.create_task(self._refresh_config(manufacturer=manufacturer))
             try:
-                await super().command(
-                    AIR_CONFIG_CMD_GET,
-                    manufacturer=manufacturer if manufacturer is not None else self.endpoint.manufacturer_id,
-                )
-            except Exception:
-                _LOGGER.debug("eMotion Air GET_CONFIG failed", exc_info=True)
+                await asyncio.shield(self._refresh_task)
+            finally:
+                if self._refresh_task is not None and self._refresh_task.done():
+                    self._refresh_task = None
         return await super().read_attributes(
             attributes, allow_cache=True, only_cache=True, manufacturer=manufacturer, **kwargs
         )
@@ -451,7 +498,12 @@ class AirConfigCluster(CustomCluster):
         status = foundation.Status.FAILURE
         for attempt in range(SET_CONFIG_RETRIES):
             try:
-                await super().command(AIR_CONFIG_CMD_SET, payload, manufacturer=manuf)
+                await super().command(
+                    AIR_CONFIG_CMD_SET,
+                    payload,
+                    manufacturer=manuf,
+                    expect_reply=False,
+                )
                 status = foundation.Status.SUCCESS
                 break
             except DeliveryError as exc:
@@ -492,20 +544,54 @@ class AirConfigCluster(CustomCluster):
 # ---------------------------------------------------------------------------
 # Quirks v2 registration only.
 #
-# Match on manufacturer/model, replace clusters 0xFC01/0xFC00 with custom
-# clusters, and expose last_action + radar config entities.
+# Match on manufacturer/model plus endpoint 1's reported server clusters so
+# older firmwares never receive non-existent clusters or broken entities:
+#   - < V1.2.4       : neither 0xFC00 nor 0xFC01 -> standard ZHA handling
+#   - V1.2.4..V1.2.6 : 0xFC00 only               -> air config entities only
+#   - >= V1.2.7      : 0xFC00 + 0xFC01           -> air config + button action
 # ---------------------------------------------------------------------------
 try:
-    from zigpy.quirks.v2 import QuirkBuilder
-    from zigpy.quirks.v2.homeassistant import EntityPlatform, EntityType
-except ImportError:  # pragma: no cover - older zigpy
-    QuirkBuilder = None
+    from zha.application import EntityPlatform, EntityType
+    from zhaquirks.builder import QuirkBuilder
+except ImportError:  # pragma: no cover - older HA/zigpy
+    try:
+        from zigpy.quirks.v2 import QuirkBuilder
+        from zigpy.quirks.v2.homeassistant import EntityPlatform, EntityType
+    except ImportError:  # pragma: no cover - pre-v2 zigpy
+        QuirkBuilder = None
 
-if QuirkBuilder is not None:
-    _builder = (
-        QuirkBuilder("LinknLink", "eMotion Air")
-        .replaces(ButtonActionCluster, endpoint_id=1)
-        .replaces(AirConfigCluster, endpoint_id=1)
+
+def _ep1_in_clusters(device) -> set[int]:
+    """Return cluster IDs present on endpoint 1's server cluster map."""
+    endpoints = getattr(device, "endpoints", None) or {}
+    ep = endpoints.get(1)
+    if ep is None:
+        return set()
+    return set(getattr(ep, "in_clusters", ()) or ())
+
+
+def _has_air_config_only(device) -> bool:
+    """Firmware V1.2.4-V1.2.6: exposes 0xFC00 without 0xFC01."""
+    clusters = _ep1_in_clusters(device)
+    return AIR_CONFIG_CLUSTER_ID in clusters and BUTTON_ACTION_CLUSTER_ID not in clusters
+
+
+def _has_air_config_and_button(device) -> bool:
+    """Firmware >= V1.2.7: exposes both 0xFC00 and 0xFC01."""
+    clusters = _ep1_in_clusters(device)
+    return AIR_CONFIG_CLUSTER_ID in clusters and BUTTON_ACTION_CLUSTER_ID in clusters
+
+
+def _has_button_only(device) -> bool:
+    """Fallback for firmwares exposing 0xFC01 without 0xFC00."""
+    clusters = _ep1_in_clusters(device)
+    return BUTTON_ACTION_CLUSTER_ID in clusters and AIR_CONFIG_CLUSTER_ID not in clusters
+
+
+def _with_air_config(builder: QuirkBuilder) -> QuirkBuilder:
+    """Attach the 0xFC00 cluster replacement and its 8 config entities."""
+    return (
+        builder.replaces(AirConfigCluster, endpoint_id=1)
         .enum(
             AirConfigCluster.AttributeDefs.freq.name,
             RadarFrequency,
@@ -594,6 +680,13 @@ if QuirkBuilder is not None:
             translation_key="illuminance_threshold_high",
             fallback_name="Illuminance threshold high",
         )
+    )
+
+
+def _with_button_action(builder: QuirkBuilder) -> QuirkBuilder:
+    """Attach the 0xFC01 button action cluster, sensor, and device triggers."""
+    return (
+        builder.replaces(ButtonActionCluster, endpoint_id=1)
         .enum(
             ButtonActionCluster.AttributeDefs.last_action.name,
             ButtonAction,
@@ -613,4 +706,11 @@ if QuirkBuilder is not None:
             }
         )
     )
-    _builder.add_to_registry()
+
+
+if QuirkBuilder is not None:
+    _with_button_action(
+        _with_air_config(QuirkBuilder("LinknLink", "eMotion Air").filter(_has_air_config_and_button))
+    ).add_to_registry()
+    _with_air_config(QuirkBuilder("LinknLink", "eMotion Air").filter(_has_air_config_only)).add_to_registry()
+    _with_button_action(QuirkBuilder("LinknLink", "eMotion Air").filter(_has_button_only)).add_to_registry()
