@@ -5,7 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from homeassistant.components.number import NumberEntity, NumberEntityDescription, NumberMode
-from homeassistant.const import UnitOfElectricPotential, UnitOfLength, UnitOfTime
+from homeassistant.const import UnitOfElectricPotential, UnitOfFrequency, UnitOfLength, UnitOfTime
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity import EntityCategory
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
@@ -14,6 +14,7 @@ from aiolinknlink import (
     DTU_VOLTAGE_OUTPUT_FIELD,
     PID_DTU,
     PID_EMOTION,
+    PID_MODBUS_FREQUENCY_CONVERTER,
     TYPE_EMOTION,
     TYPE_EMOTION_WIRE,
     DeviceCapability,
@@ -228,9 +229,76 @@ async def async_setup_entry(
         if DeviceCapability.RADAR_CONFIGURATION in coordinator.device.capabilities:
             async_add_entities(UltraRadarNumber(coordinator, description) for description in ULTRA_RADAR_NUMBERS)
         return
-    async_add_entities(
+    entities = [
         IbgDtuVoltageOutput(coordinator, device.did) for device in coordinator.data.subdevices if device.pid == PID_DTU
+    ]
+    entities.extend(
+        IbgFrequencyConverterNumber(coordinator, device.did, description)
+        for device in coordinator.data.subdevices
+        if device.pid == PID_MODBUS_FREQUENCY_CONVERTER
+        for description in FREQUENCY_CONVERTER_NUMBERS
     )
+    async_add_entities(entities)
+
+
+
+FREQUENCY_CONVERTER_NUMBERS = (
+    NumberEntityDescription(
+        key="freq_set",
+        name="Frequency setpoint",
+        translation_key="frequency_setpoint",
+        native_min_value=0,
+        native_max_value=60,
+        native_step=0.01,
+        native_unit_of_measurement=UnitOfFrequency.HERTZ,
+        mode=NumberMode.BOX,
+        icon="mdi:sine-wave",
+    ),
+    NumberEntityDescription(
+        key="maxrpm",
+        name="Maximum speed",
+        translation_key="maximum_speed",
+        native_min_value=0,
+        native_max_value=65535,
+        native_step=1,
+        native_unit_of_measurement="rpm",
+        mode=NumberMode.BOX,
+        entity_category=EntityCategory.CONFIG,
+        icon="mdi:speedometer",
+    ),
+    NumberEntityDescription(
+        key="minrpm",
+        name="Minimum speed",
+        translation_key="minimum_speed",
+        native_min_value=0,
+        native_max_value=65535,
+        native_step=1,
+        native_unit_of_measurement="rpm",
+        mode=NumberMode.BOX,
+        entity_category=EntityCategory.CONFIG,
+        icon="mdi:speedometer-slow",
+    ),
+)
+
+
+class IbgFrequencyConverterNumber(IbgCoordinatorEntity, NumberEntity):
+    """One confirmed numeric control on a Modbus frequency converter."""
+
+    entity_description: NumberEntityDescription
+
+    def __init__(self, coordinator, did: str, description: NumberEntityDescription) -> None:
+        super().__init__(coordinator, did, description.key)
+        self.entity_description = description
+
+    @property
+    def native_value(self) -> float | None:
+        """Return the confirmed numeric value."""
+        value = self._value()
+        return float(value) if isinstance(value, (int, float)) and not isinstance(value, bool) else None
+
+    async def async_set_native_value(self, value: float) -> None:
+        """Set the value and wait for the converter to confirm it."""
+        await self.coordinator.async_set_subdevice_state(self.did, {self.key: value})
 
 
 class IbgDtuVoltageOutput(IbgCoordinatorEntity, NumberEntity):

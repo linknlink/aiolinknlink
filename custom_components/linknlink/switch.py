@@ -5,16 +5,20 @@ from __future__ import annotations
 from typing import Any
 
 from homeassistant.components.switch import SwitchEntity, SwitchEntityDescription
+from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from aiolinknlink import (
     EAC1_KEY_LOCK_FIELD,
+    FREQUENCY_CONVERTER_ENABLED_FIELD,
+    FREQUENCY_CONVERTER_POWER_FIELD,
     LIGHT8_MASTER_POWER_FIELD,
     PID_8_CHANNEL_LIGHT_SWITCH,
     PID_BOX7_CONTROLLER,
     PID_DTU,
     PID_EAC1_PANEL,
+    PID_MODBUS_FREQUENCY_CONVERTER,
     PID_SINGLE_CHANNEL_LIGHT_SWITCH,
     PID_SMART_BREAKER,
     PID_THREE_CHANNEL_LIGHT_SWITCH,
@@ -101,6 +105,21 @@ SMART_BREAKER_SWITCHES = (
         icon="mdi:electric-switch",
     ),
 )
+FREQUENCY_CONVERTER_SWITCHES = (
+    SwitchEntityDescription(
+        key=FREQUENCY_CONVERTER_POWER_FIELD,
+        name="Power",
+        translation_key="frequency_converter_power",
+        icon="mdi:pump",
+    ),
+    SwitchEntityDescription(
+        key=FREQUENCY_CONVERTER_ENABLED_FIELD,
+        name="Enabled",
+        translation_key="frequency_converter_enabled",
+        entity_category=EntityCategory.CONFIG,
+        icon="mdi:check-circle-outline",
+    ),
+)
 EAC1_SWITCHES = (
     SwitchEntityDescription(
         key=EAC1_KEY_LOCK_FIELD,
@@ -114,6 +133,7 @@ SWITCHES_BY_PID = {
     PID_8_CHANNEL_LIGHT_SWITCH: LIGHT8_SWITCHES,
     PID_DTU: DTU_SWITCHES,
     PID_EAC1_PANEL: EAC1_SWITCHES,
+    PID_MODBUS_FREQUENCY_CONVERTER: FREQUENCY_CONVERTER_SWITCHES,
     PID_SINGLE_CHANNEL_LIGHT_SWITCH: SINGLE_CHANNEL_LIGHT_SWITCHES,
     PID_TWO_CHANNEL_LIGHT_SWITCH: TWO_CHANNEL_LIGHT_SWITCHES,
     PID_THREE_CHANNEL_LIGHT_SWITCH: THREE_CHANNEL_LIGHT_SWITCHES,

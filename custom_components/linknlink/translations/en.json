@@ -113,7 +113,24 @@
       "overtemperature_fault": {"name": "Overtemperature fault"},
       "overpressure_fault": {"name": "Overpressure fault"},
       "burner_fault": {"name": "Burner fault"},
-      "device_name": {"name": "Device name"}
+      "device_name": {"name": "Device name"},
+      "pump_state": {
+        "name": "Pump state",
+        "state": {"normal": "Normal", "accelerating": "Accelerating", "decelerating": "Decelerating"}
+      },
+      "rotation_status": {
+        "name": "Rotation",
+        "state": {"stopped": "Not rotating", "rotating": "Rotating"}
+      },
+      "runtime": {"name": "Runtime"},
+      "voltage": {"name": "Voltage"},
+      "frequency": {"name": "Frequency"},
+      "current": {"name": "Current"},
+      "total_consumption": {"name": "Total consumption"},
+      "speed": {"name": "Speed"},
+      "flow": {"name": "Flow"},
+      "frequency_feedback": {"name": "Frequency feedback"},
+      "electricity_meter_id": {"name": "Electricity meter"}
     },
     "binary_sensor": {
       "occupancy": {"name": "Occupancy"},
@@ -173,6 +190,9 @@
     },
     "number": {
       "voltage_output": {"name": "Voltage output"},
+      "frequency_setpoint": {"name": "Frequency setpoint"},
+      "maximum_speed": {"name": "Maximum speed"},
+      "minimum_speed": {"name": "Minimum speed"},
       "radar_sensitivity": {"name": "Sensitivity level"},
       "radar_trigger_speed": {"name": "Trigger speed level"},
       "radar_install_mode": {"name": "Installation mode"},
@@ -206,7 +226,9 @@
       "all_switches": {"name": "All switches"},
       "key_lock": {"name": "Key lock"},
       "panel_backlight": {"name": "Panel backlight"},
-      "breaker": {"name": "Breaker"}
+      "breaker": {"name": "Breaker"},
+      "frequency_converter_power": {"name": "Power"},
+      "frequency_converter_enabled": {"name": "Enabled"}
     },
     "select": {
       "analog_input_1_mode": {
@@ -224,6 +246,18 @@
       "gas_boiler_start_state": {
         "name": "Start/stop",
         "state": {"start": "Start", "stop": "Stop"}
+      },
+      "frequency_converter_pump_type": {
+        "name": "Pump type",
+        "state": {"unclassified": "Unclassified", "chilled_water": "Chilled-water pump", "cooling_water": "Cooling-water pump"}
+      },
+      "frequency_converter_set_state": {
+        "name": "Operating mode",
+        "state": {"off": "Off", "manual": "Manual", "automatic": "Automatic"}
+      },
+      "frequency_converter_control_method": {
+        "name": "Control method",
+        "state": {"manual": "Manual", "automatic": "Automatic"}
       }
     },
     "button": {

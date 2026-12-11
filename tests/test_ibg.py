@@ -20,6 +20,7 @@ from aiolinknlink import (
     PID_MODBUS_AC,
     PID_MODBUS_AIR_QUALITY,
     PID_MODBUS_ELECTRICITY_METER,
+    PID_MODBUS_FREQUENCY_CONVERTER,
     PID_MODBUS_MULTI_SENSOR,
     PID_MODBUS_WATER_METER,
     PID_SINGLE_CHANNEL_LIGHT_SWITCH,
@@ -814,6 +815,142 @@ async def test_gas_boiler_start_state_is_confirmed() -> None:
             IbgSession(device=GATEWAY, session_key=SESSION_KEY),
             device,
             {"startstate": 2},
+            exchange=_unused_exchange,
+        )
+
+
+def test_frequency_converter_state_normalization_uses_documented_scaling() -> None:
+    values = normalize_subdevice_state(
+        PID_MODBUS_FREQUENCY_CONVERTER,
+        {
+            "pwr": 1,
+            "Whetherenable": 0,
+            "pump_type": 2,
+            "set_state": 1,
+            "controlmethod": 0,
+            "pumpstate": 1,
+            "run_status": 4,
+            "runtime": 12,
+            "errcode": 7,
+            "voltage": 2205,
+            "frequency": 5000,
+            "current": 15,
+            "power": 1250,
+            "totalconsum": 3456,
+            "freq_set": 4500,
+            "maxrpm": 3000,
+            "minrpm": 200,
+            "rpm": 1480,
+            "elec_id": " meter-1 ",
+            "address": 17,
+            "fm_positiflow": 3600,
+            "freq_setback": 4499,
+            "devicename": "must-not-be-exposed",
+        },
+    )
+
+    assert values == {
+        "pwr": True,
+        "Whetherenable": False,
+        "pump_type": 2,
+        "set_state": 1,
+        "controlmethod": 0,
+        "pumpstate": "accelerating",
+        "run_status": "rotating",
+        "runtime": 12.0,
+        "errcode": 7,
+        "voltage": 220.5,
+        "frequency": 50.0,
+        "current": 1.5,
+        "power": 125.0,
+        "totalconsum": 34.56,
+        "freq_set": 45.0,
+        "maxrpm": 3000.0,
+        "minrpm": 200.0,
+        "rpm": 1480.0,
+        "elec_id": "meter-1",
+        "address": 17,
+        "fm_positiflow": 3600.0,
+        "freq_setback": 44.99,
+    }
+
+
+def test_frequency_converter_state_rejects_invalid_values() -> None:
+    assert (
+        normalize_subdevice_state(
+            PID_MODBUS_FREQUENCY_CONVERTER,
+            {
+                "pwr": 2,
+                "pumpstate": 3,
+                "run_status": 0,
+                "voltage": 65_536,
+                "frequency": -1,
+                "freq_set": 6001,
+                "address": 256,
+                "elec_id": " ",
+            },
+        )
+        == {}
+    )
+
+
+async def test_frequency_converter_set_state_encodes_and_confirms_controls() -> None:
+    device = IbgSubDevice("0011223344550000f714010000000000", PID_MODBUS_FREQUENCY_CONVERTER, "Converter", True)
+
+    async def exchange(_ip, _port, packet, _timeout, _accept):
+        _header, body = dna.parse_blc_packet(packet)
+        _aes, plain = dna.parse_blc_encrypted_payload(body, SESSION_KEY)
+        frame = gateway.parse_gateway_frame(plain)
+        assert frame.payload == {"did": device.did, "pwr": 1, "freq_set": 4500, "pump_type": 1}
+        return _response_packet(
+            packet,
+            SESSION_KEY,
+            gateway.build_gateway_frame(
+                gateway.CMD_STATUS_RESPONSE,
+                {
+                    "did": device.did,
+                    "pid": PID_MODBUS_FREQUENCY_CONVERTER,
+                    "pwr": 1,
+                    "freq_set": 4500,
+                    "pump_type": 1,
+                    "frequency": 4500,
+                },
+            ),
+        )
+
+    state = await IbgClient().set_subdevice_state(
+        IbgSession(device=GATEWAY, session_key=SESSION_KEY),
+        device,
+        {"pwr": True, "freq_set": 45.0, "pump_type": 1},
+        exchange=exchange,
+    )
+
+    assert state.values["pwr"] is True
+    assert state.values["freq_set"] == 45.0
+    assert state.values["pump_type"] == 1
+    assert state.values["frequency"] == 45.0
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("changes", "message"),
+    [
+        ({"freq_set": 60.1}, "setpoint"),
+        ({"freq_set": 1.001}, "0.01 Hz"),
+        ({"maxrpm": 65536}, "speed limit"),
+        ({"controlmethod": 2}, "control method"),
+        ({"set_state": 3}, "mode must"),
+        ({"Whetherenable": 1}, "boolean"),
+        ({"devicename": "hidden"}, "unsupported writable"),
+    ],
+)
+async def test_frequency_converter_rejects_unsafe_requests(changes: dict[str, object], message: str) -> None:
+    device = IbgSubDevice("0011223344550000f714010000000000", PID_MODBUS_FREQUENCY_CONVERTER, "Converter", True)
+    with pytest.raises(IbgProtocolError, match=message):
+        await IbgClient().set_subdevice_state(
+            IbgSession(device=GATEWAY, session_key=SESSION_KEY),
+            device,
+            changes,
             exchange=_unused_exchange,
         )
 

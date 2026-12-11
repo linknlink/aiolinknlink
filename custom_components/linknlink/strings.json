@@ -300,6 +300,48 @@
       },
       "device_name": {
         "name": "Device name"
+      },
+      "pump_state": {
+        "name": "Pump state",
+        "state": {
+          "normal": "Normal",
+          "accelerating": "Accelerating",
+          "decelerating": "Decelerating"
+        }
+      },
+      "rotation_status": {
+        "name": "Rotation",
+        "state": {
+          "stopped": "Not rotating",
+          "rotating": "Rotating"
+        }
+      },
+      "runtime": {
+        "name": "Runtime"
+      },
+      "voltage": {
+        "name": "Voltage"
+      },
+      "frequency": {
+        "name": "Frequency"
+      },
+      "current": {
+        "name": "Current"
+      },
+      "total_consumption": {
+        "name": "Total consumption"
+      },
+      "speed": {
+        "name": "Speed"
+      },
+      "flow": {
+        "name": "Flow"
+      },
+      "frequency_feedback": {
+        "name": "Frequency feedback"
+      },
+      "electricity_meter_id": {
+        "name": "Electricity meter"
       }
     },
     "binary_sensor": {
@@ -400,6 +442,15 @@
       "voltage_output": {
         "name": "Voltage output"
       },
+      "frequency_setpoint": {
+        "name": "Frequency setpoint"
+      },
+      "maximum_speed": {
+        "name": "Maximum speed"
+      },
+      "minimum_speed": {
+        "name": "Minimum speed"
+      },
       "radar_sensitivity": {
         "name": "Sensitivity level"
       },
@@ -490,6 +541,12 @@
       },
       "breaker": {
         "name": "Breaker"
+      },
+      "frequency_converter_power": {
+        "name": "Power"
+      },
+      "frequency_converter_enabled": {
+        "name": "Enabled"
       }
     },
     "select": {
@@ -510,6 +567,29 @@
         "state": {
           "start": "Start",
           "stop": "Stop"
+        }
+      },
+      "frequency_converter_pump_type": {
+        "name": "Pump type",
+        "state": {
+          "unclassified": "Unclassified",
+          "chilled_water": "Chilled-water pump",
+          "cooling_water": "Cooling-water pump"
+        }
+      },
+      "frequency_converter_set_state": {
+        "name": "Operating mode",
+        "state": {
+          "off": "Off",
+          "manual": "Manual",
+          "automatic": "Automatic"
+        }
+      },
+      "frequency_converter_control_method": {
+        "name": "Control method",
+        "state": {
+          "manual": "Manual",
+          "automatic": "Automatic"
         }
       }
     },

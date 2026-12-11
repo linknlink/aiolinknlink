@@ -97,6 +97,24 @@ the select only after the boiler confirms that value.
 Both boiler profiles were implemented from the device definitions without
 hardware verification. Missing, boolean, and out-of-range values stay unknown.
 
+PID `000000000000000000000000f7140100` Modbus frequency converters expose:
+
+- confirmed power (`pwr`) and enable (`Whetherenable`) switches;
+- confirmed pump-type, operating-mode, and control-method selects;
+- a confirmed frequency setpoint from 0 to 60 Hz in 0.01 Hz steps;
+- confirmed minimum and maximum speed limits from 0 to 65535 rpm;
+- pump state, rotation, runtime, fault code, voltage, frequency, current,
+  power, total consumption, actual speed, flow, and frequency feedback;
+- electricity-meter identifier and Modbus address as disabled diagnostics.
+
+Power and enable are boolean. Pump type is unclassified, chilled-water, or
+cooling-water. Operating mode is off, manual, or automatic. Control method is
+manual or automatic. Voltage and current are divided by 10, frequency values by
+100, power by 10, and total consumption by 100. Home Assistant updates a control
+only after the converter confirms the requested value. This profile was
+implemented from the device definition without hardware verification.
+
+
 
 PID `00000000000000000000000034150100` Modbus water meters expose:
 

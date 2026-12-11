@@ -113,7 +113,24 @@
       "overtemperature_fault": {"name": "超温故障"},
       "overpressure_fault": {"name": "超压故障"},
       "burner_fault": {"name": "燃烧器故障"},
-      "device_name": {"name": "设备名称"}
+      "device_name": {"name": "设备名称"},
+      "pump_state": {
+        "name": "水泵状态",
+        "state": {"normal": "正常", "accelerating": "加速", "decelerating": "减速"}
+      },
+      "rotation_status": {
+        "name": "旋转状态",
+        "state": {"stopped": "未旋转", "rotating": "旋转"}
+      },
+      "runtime": {"name": "运行时间"},
+      "voltage": {"name": "输入电压"},
+      "frequency": {"name": "当前频率"},
+      "current": {"name": "输入电流"},
+      "total_consumption": {"name": "累计用电"},
+      "speed": {"name": "实际转速"},
+      "flow": {"name": "流量"},
+      "frequency_feedback": {"name": "频率设定反馈"},
+      "electricity_meter_id": {"name": "电表"}
     },
     "binary_sensor": {
       "occupancy": {"name": "人体感应"},
@@ -173,6 +190,9 @@
     },
     "number": {
       "voltage_output": {"name": "电压输出"},
+      "frequency_setpoint": {"name": "频率设置"},
+      "maximum_speed": {"name": "最大转速"},
+      "minimum_speed": {"name": "最小转速"},
       "radar_sensitivity": {"name": "灵敏度级别"},
       "radar_trigger_speed": {"name": "触发速度级别"},
       "radar_install_mode": {"name": "安装模式"},
@@ -206,7 +226,9 @@
       "all_switches": {"name": "全部开关"},
       "key_lock": {"name": "按键锁定"},
       "panel_backlight": {"name": "面板背光"},
-      "breaker": {"name": "空开"}
+      "breaker": {"name": "空开"},
+      "frequency_converter_power": {"name": "开关"},
+      "frequency_converter_enabled": {"name": "启用"}
     },
     "select": {
       "analog_input_1_mode": {
@@ -224,6 +246,18 @@
       "gas_boiler_start_state": {
         "name": "启停",
         "state": {"start": "启动", "stop": "停止"}
+      },
+      "frequency_converter_pump_type": {
+        "name": "水泵类型",
+        "state": {"unclassified": "未分类", "chilled_water": "冷冻泵", "cooling_water": "冷却泵"}
+      },
+      "frequency_converter_set_state": {
+        "name": "状态选择",
+        "state": {"off": "关闭", "manual": "手动", "automatic": "自动"}
+      },
+      "frequency_converter_control_method": {
+        "name": "控制方式",
+        "state": {"manual": "手动", "automatic": "自动"}
       }
     },
     "button": {

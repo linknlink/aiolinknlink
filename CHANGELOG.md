@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Add PID `f7140100` Modbus frequency converters with confirmed power, enable,
+  mode, frequency, and speed-limit controls, plus electrical, flow, and status
+  sensors. The profile has not been verified on hardware.
+
 - Add PID `35160100` and `23160100` gas hot-water boilers. The reset profile
   has momentary start and stop buttons; the other profile has a confirmed
   start/stop select. Both expose running state, temperatures, hours, pressure,

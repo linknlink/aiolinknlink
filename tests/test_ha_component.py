@@ -37,6 +37,7 @@ from aiolinknlink import (  # noqa: E402
     PID_MODBUS_AC,
     PID_MODBUS_AIR_QUALITY,
     PID_MODBUS_ELECTRICITY_METER,
+    PID_MODBUS_FREQUENCY_CONVERTER,
     PID_MODBUS_MULTI_SENSOR,
     PID_MODBUS_WATER_METER,
     PID_SINGLE_CHANNEL_LIGHT_SWITCH,
@@ -79,10 +80,16 @@ from custom_components.linknlink.event import (  # noqa: E402
     IbgEsensorKeyEvent,
     IbgSceneKeyEvent,
 )
-from custom_components.linknlink.number import IbgDtuVoltageOutput  # noqa: E402
+from custom_components.linknlink.number import (  # noqa: E402
+    FREQUENCY_CONVERTER_NUMBERS,
+    IbgDtuVoltageOutput,
+    IbgFrequencyConverterNumber,
+)
 from custom_components.linknlink.select import (  # noqa: E402
     DTU_ANALOG_MODE_SELECTS,
+    FREQUENCY_CONVERTER_SELECTS,
     IbgDtuAnalogModeSelect,
+    IbgFrequencyConverterSelect,
     IbgGasBoilerStartSelect,
 )
 from custom_components.linknlink.sensor import (  # noqa: E402
@@ -92,6 +99,7 @@ from custom_components.linknlink.sensor import (  # noqa: E402
     DTU_ELECTRICAL_SENSORS,
     EAC1_SENSORS,
     ESENSOR_2000_GEN1_SENSORS,
+    FREQUENCY_CONVERTER_SENSORS,
     GAS_BOILER_RESET_SENSORS,
     GAS_BOILER_SENSORS,
     MODBUS_AC_SENSORS,
@@ -109,6 +117,7 @@ from custom_components.linknlink.switch import (  # noqa: E402
     BOX7_SWITCHES,
     DTU_SWITCHES,
     EAC1_SWITCHES,
+    FREQUENCY_CONVERTER_SWITCHES,
     LIGHT8_SWITCHES,
     SINGLE_CHANNEL_LIGHT_SWITCHES,
     SMART_BREAKER_SWITCHES,
@@ -848,6 +857,31 @@ async def test_gas_boiler_controls_send_documented_commands() -> None:
         await select.async_select_option("hold")
 
 
+@pytest.mark.asyncio
+async def test_frequency_converter_entities_send_documented_commands() -> None:
+    device = IbgSubDevice("0011223344550000f714010000000000", PID_MODBUS_FREQUENCY_CONVERTER, "Converter", True)
+    coordinator = object.__new__(IbgDataUpdateCoordinator)
+    coordinator.data = IbgCoordinatorData((device,), {device.did: {"pwr": False, "freq_set": 0.0, "pump_type": 0}})
+    coordinator.async_set_subdevice_state = AsyncMock()
+
+    switch = IbgPowerSwitch(coordinator, device.did, FREQUENCY_CONVERTER_SWITCHES[0])
+    await switch.async_turn_on()
+    coordinator.async_set_subdevice_state.assert_awaited_once_with(device.did, {"pwr": True})
+
+    number = IbgFrequencyConverterNumber(coordinator, device.did, FREQUENCY_CONVERTER_NUMBERS[0])
+    coordinator.async_set_subdevice_state.reset_mock()
+    await number.async_set_native_value(45.0)
+    coordinator.async_set_subdevice_state.assert_awaited_once_with(device.did, {"freq_set": 45.0})
+
+    description, values = FREQUENCY_CONVERTER_SELECTS[0]
+    select = IbgFrequencyConverterSelect(coordinator, device.did, description, values)
+    coordinator.async_set_subdevice_state.reset_mock()
+    await select.async_select_option("chilled_water")
+    coordinator.async_set_subdevice_state.assert_awaited_once_with(device.did, {"pump_type": 1})
+    with pytest.raises(ValueError, match="unsupported frequency converter"):
+        await select.async_select_option("hold")
+
+
 def test_entity_catalogs_are_pid_specific() -> None:
     assert len(BOX7_SWITCHES) == 7
     assert len(BOX7_SENSORS) == 12
@@ -889,6 +923,12 @@ def test_entity_catalogs_are_pid_specific() -> None:
     assert SENSORS_BY_PID[PID_MODBUS_AIR_QUALITY] == MODBUS_AIR_QUALITY_SENSORS
     assert SENSORS_BY_PID[PID_GAS_BOILER_RESET] == GAS_BOILER_RESET_SENSORS
     assert SENSORS_BY_PID[PID_GAS_BOILER] == GAS_BOILER_SENSORS
+    assert SENSORS_BY_PID[PID_MODBUS_FREQUENCY_CONVERTER] == FREQUENCY_CONVERTER_SENSORS
+    assert len(FREQUENCY_CONVERTER_SENSORS) == 14
+    assert len(FREQUENCY_CONVERTER_SWITCHES) == 2
+    assert len(FREQUENCY_CONVERTER_SELECTS) == 3
+    assert len(FREQUENCY_CONVERTER_NUMBERS) == 3
+    assert SWITCHES_BY_PID[PID_MODBUS_FREQUENCY_CONVERTER] == FREQUENCY_CONVERTER_SWITCHES
     assert len(GAS_BOILER_RESET_BUTTONS) == 2
     assert [description.key for description in GAS_BOILER_RESET_BUTTONS] == ["vb_on", "vb_off"]
     assert IbgGasBoilerStartSelect.entity_description.key == "startstate"
@@ -1009,6 +1049,17 @@ def test_entity_translations_cover_parameter_derived_names() -> None:
         assert all(description.translation_key in button_names for description in GAS_BOILER_RESET_BUTTONS)
         assert "gas_boiler_start_state" in select_names
         assert set(select_names["gas_boiler_start_state"]["state"]) == {"start", "stop"}
+        assert all(description.translation_key in sensor_names for description in FREQUENCY_CONVERTER_SENSORS)
+        assert all(description.translation_key in switch_names for description in FREQUENCY_CONVERTER_SWITCHES)
+        assert all(description.translation_key in number_names for description in FREQUENCY_CONVERTER_NUMBERS)
+        assert all(description.translation_key in select_names for description, _values in FREQUENCY_CONVERTER_SELECTS)
+        assert set(select_names["frequency_converter_pump_type"]["state"]) == {
+            "unclassified",
+            "chilled_water",
+            "cooling_water",
+        }
+        assert set(sensor_names["pump_state"]["state"]) == {"normal", "accelerating", "decelerating"}
+        assert set(sensor_names["rotation_status"]["state"]) == {"stopped", "rotating"}
         assert set(sensor_names["running_state"]["state"]) == {"stopped", "running"}
         assert all(description.translation_key in sensor_names for description in MODBUS_WATER_SENSORS)
         assert all(description.translation_key in sensor_names for description in MODBUS_ELECTRICITY_METER_SENSORS)

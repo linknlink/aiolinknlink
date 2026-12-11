@@ -23,6 +23,7 @@ PID_MODBUS_MULTI_SENSOR = "0000000000000000000000000f160100"
 PID_MODBUS_AIR_QUALITY = "000000000000000000000000ff140100"
 PID_GAS_BOILER_RESET = "00000000000000000000000035160100"
 PID_GAS_BOILER = "00000000000000000000000023160100"
+PID_MODBUS_FREQUENCY_CONVERTER = "000000000000000000000000f7140100"
 PID_MODBUS_WATER_METER = "00000000000000000000000034150100"
 PID_MODBUS_ELECTRICITY_METER = "000000000000000000000000ed140100"
 PID_DLT645_ELECTRICITY_METER = "000000000000000000000000d10f0100"
@@ -46,6 +47,7 @@ SUPPORTED_SUBDEVICE_PIDS = frozenset(
         PID_MODBUS_AIR_QUALITY,
         PID_GAS_BOILER_RESET,
         PID_GAS_BOILER,
+        PID_MODBUS_FREQUENCY_CONVERTER,
         PID_MODBUS_WATER_METER,
         PID_MODBUS_ELECTRICITY_METER,
         PID_DLT645_ELECTRICITY_METER,
@@ -143,6 +145,36 @@ GAS_BOILER_RESET_WRITABLE_FIELDS = frozenset({GAS_BOILER_RESET_ON_FIELD, GAS_BOI
 GAS_BOILER_START_FIELD = "startstate"
 GAS_BOILER_START_WRITABLE_FIELDS = frozenset({GAS_BOILER_START_FIELD})
 GAS_BOILER_RUNNING_FIELD = "runningstate"
+FREQUENCY_CONVERTER_POWER_FIELD = "pwr"
+FREQUENCY_CONVERTER_ENABLED_FIELD = "Whetherenable"
+FREQUENCY_CONVERTER_PUMP_TYPE_FIELD = "pump_type"
+FREQUENCY_CONVERTER_SET_STATE_FIELD = "set_state"
+FREQUENCY_CONVERTER_CONTROL_METHOD_FIELD = "controlmethod"
+FREQUENCY_CONVERTER_FREQUENCY_SETPOINT_FIELD = "freq_set"
+FREQUENCY_CONVERTER_MAXIMUM_RPM_FIELD = "maxrpm"
+FREQUENCY_CONVERTER_MINIMUM_RPM_FIELD = "minrpm"
+FREQUENCY_CONVERTER_SWITCH_FIELDS = frozenset(
+    {FREQUENCY_CONVERTER_POWER_FIELD, FREQUENCY_CONVERTER_ENABLED_FIELD}
+)
+FREQUENCY_CONVERTER_SELECT_FIELDS = frozenset(
+    {
+        FREQUENCY_CONVERTER_PUMP_TYPE_FIELD,
+        FREQUENCY_CONVERTER_SET_STATE_FIELD,
+        FREQUENCY_CONVERTER_CONTROL_METHOD_FIELD,
+    }
+)
+FREQUENCY_CONVERTER_NUMBER_FIELDS = frozenset(
+    {
+        FREQUENCY_CONVERTER_FREQUENCY_SETPOINT_FIELD,
+        FREQUENCY_CONVERTER_MAXIMUM_RPM_FIELD,
+        FREQUENCY_CONVERTER_MINIMUM_RPM_FIELD,
+    }
+)
+FREQUENCY_CONVERTER_WRITABLE_FIELDS = (
+    FREQUENCY_CONVERTER_SWITCH_FIELDS | FREQUENCY_CONVERTER_SELECT_FIELDS | FREQUENCY_CONVERTER_NUMBER_FIELDS
+)
+FREQUENCY_CONVERTER_PUMP_STATE_FIELD = "pumpstate"
+FREQUENCY_CONVERTER_RUN_STATUS_FIELD = "run_status"
 MODBUS_RESULT_STATES = {0: "success", 1: "failure", 2: "partial_success"}
 DEFAULT_TIMEOUT = 5.0
 DEFAULT_AUTH_TIMEOUT = 10.0
@@ -391,6 +423,7 @@ class IbgClient:
             PID_EAC1_PANEL,
             PID_GAS_BOILER_RESET,
             PID_GAS_BOILER,
+            PID_MODBUS_FREQUENCY_CONVERTER,
         }:
             raise IbgProtocolError(f"unsupported writable iBG subdevice PID: {device.pid}")
         if not device.online:
@@ -419,6 +452,8 @@ class IbgClient:
             writable_fields = GAS_BOILER_RESET_WRITABLE_FIELDS
         elif pid == PID_GAS_BOILER:
             writable_fields = GAS_BOILER_START_WRITABLE_FIELDS
+        elif pid == PID_MODBUS_FREQUENCY_CONVERTER:
+            writable_fields = FREQUENCY_CONVERTER_WRITABLE_FIELDS
         else:
             writable_fields = EAC1_WRITABLE_FIELDS
         invalid_fields = set(changes) - writable_fields
@@ -438,6 +473,7 @@ class IbgClient:
                 or key in DTU_POWER_FIELDS
                 or key in {MODBUS_AC_POWER_FIELD, WATER_AC_PANEL_POWER_FIELD, EAC1_POWER_FIELD}
                 or key == EAC1_KEY_LOCK_FIELD
+                or key in FREQUENCY_CONVERTER_SWITCH_FIELDS
             ):
                 if not isinstance(value, bool):
                     raise IbgProtocolError("iBG subdevice power values must be boolean")
@@ -483,6 +519,33 @@ class IbgClient:
                     raise IbgProtocolError("gas boiler start state must be 0 (start) or 1 (stop)")
                 request_values[key] = value
                 expected_values[key] = value
+                continue
+            if key in FREQUENCY_CONVERTER_SELECT_FIELDS:
+                if not isinstance(value, int) or isinstance(value, bool):
+                    raise IbgProtocolError("frequency converter mode values must be integers")
+                if key == FREQUENCY_CONVERTER_CONTROL_METHOD_FIELD and value not in {0, 1}:
+                    raise IbgProtocolError("frequency converter control method must be 0 (manual) or 1 (automatic)")
+                if key != FREQUENCY_CONVERTER_CONTROL_METHOD_FIELD and value not in {0, 1, 2}:
+                    raise IbgProtocolError("frequency converter mode must be between 0 and 2")
+                request_values[key] = value
+                expected_values[key] = value
+                continue
+            if key in FREQUENCY_CONVERTER_NUMBER_FIELDS:
+                number = _number(value)
+                if key == FREQUENCY_CONVERTER_FREQUENCY_SETPOINT_FIELD:
+                    if number is None or not 0 <= number <= 60:
+                        raise IbgProtocolError("frequency converter setpoint must be between 0 and 60 Hz")
+                    scaled = number * 100
+                    raw = round(scaled)
+                    if not math.isclose(scaled, raw, abs_tol=1e-9):
+                        raise IbgProtocolError("frequency converter setpoint must use 0.01 Hz steps")
+                    request_values[key] = raw
+                    expected_values[key] = raw / 100
+                    continue
+                if number is None or not float(number).is_integer() or not 0 <= number <= 65_535:
+                    raise IbgProtocolError("frequency converter speed limit must be a whole number from 0 to 65535 rpm")
+                request_values[key] = int(number)
+                expected_values[key] = int(number)
                 continue
             if key in DTU_ANALOG_MODE_FIELDS:
                 if not isinstance(value, int) or isinstance(value, bool) or value not in {0, 1}:
@@ -603,6 +666,8 @@ def normalize_subdevice_state(pid: str, payload: dict[str, Any]) -> dict[str, An
         return _normalize_gas_boiler_reset_state(payload)
     if pid.lower() == PID_GAS_BOILER:
         return _normalize_gas_boiler_state(payload)
+    if pid.lower() == PID_MODBUS_FREQUENCY_CONVERTER:
+        return _normalize_frequency_converter_state(payload)
     if pid.lower() == PID_MODBUS_WATER_METER:
         return _normalize_modbus_water_meter_state(payload)
     if pid.lower() == PID_MODBUS_ELECTRICITY_METER:
@@ -940,6 +1005,69 @@ def _normalize_gas_boiler_common_state(
             values[key] = raw
 
     _normalize_modbus_diagnostics(payload, values)
+    return values
+
+
+def _normalize_frequency_converter_state(payload: dict[str, Any]) -> dict[str, int | float | bool | str]:
+    """Normalize the documented Modbus frequency-converter profile."""
+    values: dict[str, int | float | bool | str] = {}
+    for key in FREQUENCY_CONVERTER_SWITCH_FIELDS:
+        raw = payload.get(key)
+        if isinstance(raw, bool):
+            values[key] = raw
+        elif isinstance(raw, int) and not isinstance(raw, bool) and raw in {0, 1}:
+            values[key] = bool(raw)
+
+    for key, allowed in (
+        (FREQUENCY_CONVERTER_PUMP_TYPE_FIELD, {0, 1, 2}),
+        (FREQUENCY_CONVERTER_SET_STATE_FIELD, {0, 1, 2}),
+        (FREQUENCY_CONVERTER_CONTROL_METHOD_FIELD, {0, 1}),
+    ):
+        raw = payload.get(key)
+        if isinstance(raw, int) and not isinstance(raw, bool) and raw in allowed:
+            values[key] = raw
+
+    pump_states = {0: "normal", 1: "accelerating", 2: "decelerating"}
+    pump_state = payload.get(FREQUENCY_CONVERTER_PUMP_STATE_FIELD)
+    if isinstance(pump_state, int) and not isinstance(pump_state, bool) and pump_state in pump_states:
+        values[FREQUENCY_CONVERTER_PUMP_STATE_FIELD] = pump_states[pump_state]
+    rotation_states = {3: "stopped", 4: "rotating"}
+    rotation = payload.get(FREQUENCY_CONVERTER_RUN_STATUS_FIELD)
+    if isinstance(rotation, int) and not isinstance(rotation, bool) and rotation in rotation_states:
+        values[FREQUENCY_CONVERTER_RUN_STATUS_FIELD] = rotation_states[rotation]
+
+    scaled_fields = {
+        "runtime": (0, 65_535, 1),
+        "voltage": (0, 65_535, 10),
+        "frequency": (0, 65_535, 100),
+        "current": (0, 65_535, 10),
+        "power": (0, 4_294_967_295, 10),
+        "totalconsum": (0, 4_294_967_295, 100),
+        FREQUENCY_CONVERTER_FREQUENCY_SETPOINT_FIELD: (0, 6_000, 100),
+        FREQUENCY_CONVERTER_MAXIMUM_RPM_FIELD: (0, 65_535, 1),
+        FREQUENCY_CONVERTER_MINIMUM_RPM_FIELD: (0, 65_535, 1),
+        "rpm": (0, 65_535, 1),
+        "fm_positiflow": (0, 4_294_967_295, 1),
+        "freq_setback": (0, 65_535, 100),
+    }
+    for key, (minimum, maximum, divisor) in scaled_fields.items():
+        raw = _number(payload.get(key))
+        if raw is not None and minimum <= raw <= maximum:
+            values[key] = raw / divisor
+
+    fault = payload.get("errcode")
+    if isinstance(fault, int) and not isinstance(fault, bool) and 0 <= fault <= 65_535:
+        values["errcode"] = fault
+
+    for key in ("elec_id", "address"):
+        raw = payload.get(key)
+        if key == "elec_id" and isinstance(raw, str):
+            text = raw.strip()
+            if text and len(text) <= 1_024:
+                values[key] = text
+            continue
+        if isinstance(raw, int) and not isinstance(raw, bool) and 0 <= raw <= 255:
+            values[key] = raw
     return values
 
 

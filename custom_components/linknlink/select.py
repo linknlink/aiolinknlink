@@ -7,7 +7,7 @@ from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
-from aiolinknlink import PID_DTU, PID_GAS_BOILER
+from aiolinknlink import PID_DTU, PID_GAS_BOILER, PID_MODBUS_FREQUENCY_CONVERTER
 
 from . import LinknLinkConfigEntry
 from .coordinator import (
@@ -38,6 +38,47 @@ DTU_ANALOG_MODE_SELECTS = tuple(
 GAS_BOILER_START_OPTIONS = ("start", "stop")
 GAS_BOILER_START_TO_VALUE = {"start": 0, "stop": 1}
 GAS_BOILER_VALUE_TO_START = {value: option for option, value in GAS_BOILER_START_TO_VALUE.items()}
+FREQUENCY_CONVERTER_PUMP_TYPE_OPTIONS = ("unclassified", "chilled_water", "cooling_water")
+FREQUENCY_CONVERTER_PUMP_TYPE_TO_VALUE = {"unclassified": 0, "chilled_water": 1, "cooling_water": 2}
+FREQUENCY_CONVERTER_SET_STATE_OPTIONS = ("off", "manual", "automatic")
+FREQUENCY_CONVERTER_SET_STATE_TO_VALUE = {"off": 0, "manual": 1, "automatic": 2}
+FREQUENCY_CONVERTER_CONTROL_METHOD_OPTIONS = ("manual", "automatic")
+FREQUENCY_CONVERTER_CONTROL_METHOD_TO_VALUE = {"manual": 0, "automatic": 1}
+FREQUENCY_CONVERTER_SELECTS = (
+    (
+        SelectEntityDescription(
+            key="pump_type",
+            name="Pump type",
+            translation_key="frequency_converter_pump_type",
+            options=list(FREQUENCY_CONVERTER_PUMP_TYPE_OPTIONS),
+            entity_category=EntityCategory.CONFIG,
+            icon="mdi:pump",
+        ),
+        FREQUENCY_CONVERTER_PUMP_TYPE_TO_VALUE,
+    ),
+    (
+        SelectEntityDescription(
+            key="set_state",
+            name="Operating mode",
+            translation_key="frequency_converter_set_state",
+            options=list(FREQUENCY_CONVERTER_SET_STATE_OPTIONS),
+            icon="mdi:cog-outline",
+        ),
+        FREQUENCY_CONVERTER_SET_STATE_TO_VALUE,
+    ),
+    (
+        SelectEntityDescription(
+            key="controlmethod",
+            name="Control method",
+            translation_key="frequency_converter_control_method",
+            options=list(FREQUENCY_CONVERTER_CONTROL_METHOD_OPTIONS),
+            entity_category=EntityCategory.CONFIG,
+            icon="mdi:tune",
+        ),
+        FREQUENCY_CONVERTER_CONTROL_METHOD_TO_VALUE,
+    ),
+)
+
 GAS_BOILER_START_SELECT = SelectEntityDescription(
     key="startstate",
     name="Start/stop",
@@ -69,6 +110,12 @@ async def async_setup_entry(
         IbgGasBoilerStartSelect(coordinator, device.did)
         for device in coordinator.data.subdevices
         if device.pid == PID_GAS_BOILER
+    )
+    entities.extend(
+        IbgFrequencyConverterSelect(coordinator, device.did, description, values)
+        for device in coordinator.data.subdevices
+        if device.pid == PID_MODBUS_FREQUENCY_CONVERTER
+        for description, values in FREQUENCY_CONVERTER_SELECTS
     )
     async_add_entities(entities)
 
@@ -122,4 +169,32 @@ class IbgGasBoilerStartSelect(IbgCoordinatorEntity, SelectEntity):
             value = GAS_BOILER_START_TO_VALUE[option]
         except KeyError as err:
             raise ValueError(f"unsupported gas boiler start state: {option}") from err
+        await self.coordinator.async_set_subdevice_state(self.did, {self.key: value})
+
+
+class IbgFrequencyConverterSelect(IbgCoordinatorEntity, SelectEntity):
+    """One confirmed Modbus frequency-converter mode."""
+
+    entity_description: SelectEntityDescription
+
+    def __init__(self, coordinator, did: str, description: SelectEntityDescription, values: dict[str, int]) -> None:
+        super().__init__(coordinator, did, description.key)
+        self.entity_description = description
+        self._values = values
+        self._options = {value: option for option, value in values.items()}
+
+    @property
+    def current_option(self) -> str | None:
+        """Return the confirmed mode."""
+        value = self._value()
+        if isinstance(value, bool) or not isinstance(value, int):
+            return None
+        return self._options.get(value)
+
+    async def async_select_option(self, option: str) -> None:
+        """Set the mode and wait for the converter to confirm it."""
+        try:
+            value = self._values[option]
+        except KeyError as err:
+            raise ValueError(f"unsupported frequency converter option: {option}") from err
         await self.coordinator.async_set_subdevice_state(self.did, {self.key: value})
