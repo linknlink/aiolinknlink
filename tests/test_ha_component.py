@@ -39,6 +39,7 @@ from aiolinknlink import (  # noqa: E402
     PID_MODBUS_ELECTRICITY_METER,
     PID_MODBUS_FREQUENCY_CONVERTER,
     PID_MODBUS_MULTI_SENSOR,
+    PID_MODBUS_OCCUPANCY,
     PID_MODBUS_VALVE,
     PID_MODBUS_WATER_METER,
     PID_SINGLE_CHANNEL_LIGHT_SWITCH,
@@ -58,6 +59,7 @@ from custom_components.linknlink.binary_sensor import (  # noqa: E402
     DLT645_ELECTRICITY_METER_BINARY_SENSORS,
     DTU_BINARY_SENSORS,
     MODBUS_ELECTRICITY_METER_BINARY_SENSORS,
+    MODBUS_OCCUPANCY_BINARY_SENSORS,
     SR3_BINARY_SENSORS,
     IbgBinarySensor,
 )
@@ -108,6 +110,7 @@ from custom_components.linknlink.sensor import (  # noqa: E402
     MODBUS_AIR_QUALITY_SENSORS,
     MODBUS_ELECTRICITY_METER_SENSORS,
     MODBUS_MULTI_SENSORS,
+    MODBUS_OCCUPANCY_SENSORS,
     MODBUS_WATER_SENSORS,
     SENSORS_BY_PID,
     SMART_BREAKER_SENSORS,
@@ -944,6 +947,17 @@ def test_entity_catalogs_are_pid_specific() -> None:
     assert len(FREQUENCY_CONVERTER_SELECTS) == 3
     assert len(FREQUENCY_CONVERTER_NUMBERS) == 3
     assert SENSORS_BY_PID[PID_MODBUS_VALVE] == VALVE_SENSORS
+
+def test_modbus_occupancy_catalog() -> None:
+    assert BINARY_SENSORS_BY_PID[PID_MODBUS_OCCUPANCY] == MODBUS_OCCUPANCY_BINARY_SENSORS
+    assert [description.key for description in MODBUS_OCCUPANCY_BINARY_SENSORS] == ["occupancy"]
+    assert SENSORS_BY_PID[PID_MODBUS_OCCUPANCY] == MODBUS_OCCUPANCY_SENSORS
+    assert [description.key for description in MODBUS_OCCUPANCY_SENSORS] == [
+        "address",
+        "devicename",
+        "modbusreadresult",
+        "modbuswriteresult",
+    ]
     assert len(VALVE_SENSORS) == 5
     assert [description.key for description in VALVE_SENSORS] == [
         "opening_degree",
@@ -1077,6 +1091,11 @@ def test_entity_translations_cover_parameter_derived_names() -> None:
         assert all(description.translation_key in switch_names for description in FREQUENCY_CONVERTER_SWITCHES)
         assert all(description.translation_key in number_names for description in FREQUENCY_CONVERTER_NUMBERS)
         assert all(description.translation_key in sensor_names for description in VALVE_SENSORS)
+        assert all(description.translation_key in sensor_names for description in MODBUS_OCCUPANCY_SENSORS)
+        assert all(
+            description.translation_key in binary_sensor_names
+            for description in MODBUS_OCCUPANCY_BINARY_SENSORS
+        )
         assert "valve_opening_setpoint" in number_names
         assert all(description.translation_key in select_names for description, _values in FREQUENCY_CONVERTER_SELECTS)
         assert set(select_names["frequency_converter_pump_type"]["state"]) == {

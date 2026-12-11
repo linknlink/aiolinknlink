@@ -25,6 +25,7 @@ PID_GAS_BOILER_RESET = "00000000000000000000000035160100"
 PID_GAS_BOILER = "00000000000000000000000023160100"
 PID_MODBUS_FREQUENCY_CONVERTER = "000000000000000000000000f7140100"
 PID_MODBUS_VALVE = "0000000000000000000000000b160100"
+PID_MODBUS_OCCUPANCY = "0000000000000000000000009d170100"
 PID_MODBUS_WATER_METER = "00000000000000000000000034150100"
 PID_MODBUS_ELECTRICITY_METER = "000000000000000000000000ed140100"
 PID_DLT645_ELECTRICITY_METER = "000000000000000000000000d10f0100"
@@ -50,6 +51,7 @@ SUPPORTED_SUBDEVICE_PIDS = frozenset(
         PID_GAS_BOILER,
         PID_MODBUS_FREQUENCY_CONVERTER,
         PID_MODBUS_VALVE,
+        PID_MODBUS_OCCUPANCY,
         PID_MODBUS_WATER_METER,
         PID_MODBUS_ELECTRICITY_METER,
         PID_DLT645_ELECTRICITY_METER,
@@ -181,6 +183,7 @@ VALVE_OPENING_FIELD = "opening_degree"
 VALVE_OPENING_SETPOINT_FIELD = "opening_degreeset"
 VALVE_WRITABLE_FIELDS = frozenset({VALVE_OPENING_SETPOINT_FIELD})
 MODBUS_RESULT_STATES = {0: "success", 1: "failure", 2: "partial_success"}
+OCCUPANCY_FIELD = "humanDetected"
 DEFAULT_TIMEOUT = 5.0
 DEFAULT_AUTH_TIMEOUT = 10.0
 PAGE_SIZE = 10
@@ -685,6 +688,8 @@ def normalize_subdevice_state(pid: str, payload: dict[str, Any]) -> dict[str, An
         return _normalize_frequency_converter_state(payload)
     if pid.lower() == PID_MODBUS_VALVE:
         return _normalize_valve_state(payload)
+    if pid.lower() == PID_MODBUS_OCCUPANCY:
+        return _normalize_modbus_occupancy_state(payload)
     if pid.lower() == PID_MODBUS_WATER_METER:
         return _normalize_modbus_water_meter_state(payload)
     if pid.lower() == PID_MODBUS_ELECTRICITY_METER:
@@ -1097,6 +1102,22 @@ def _normalize_valve_state(payload: dict[str, Any]) -> dict[str, int | float | s
             values[key] = int(raw)
     address = payload.get("address")
     if isinstance(address, int) and not isinstance(address, bool) and 0 <= address <= 65_535:
+        values["address"] = address
+    _normalize_modbus_diagnostics(payload, values)
+    return values
+
+
+
+def _normalize_modbus_occupancy_state(payload: dict[str, Any]) -> dict[str, int | bool | str]:
+    """Normalize the documented read-only Modbus occupancy sensor."""
+    values: dict[str, int | bool | str] = {}
+    presence = payload.get(OCCUPANCY_FIELD)
+    if isinstance(presence, bool):
+        values["occupancy"] = presence
+    elif isinstance(presence, int) and not isinstance(presence, bool) and presence in {0, 1}:
+        values["occupancy"] = bool(presence)
+    address = payload.get("address")
+    if isinstance(address, int) and not isinstance(address, bool) and 0 <= address <= 255:
         values["address"] = address
     _normalize_modbus_diagnostics(payload, values)
     return values

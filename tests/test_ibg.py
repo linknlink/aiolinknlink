@@ -22,6 +22,7 @@ from aiolinknlink import (
     PID_MODBUS_ELECTRICITY_METER,
     PID_MODBUS_FREQUENCY_CONVERTER,
     PID_MODBUS_MULTI_SENSOR,
+    PID_MODBUS_OCCUPANCY,
     PID_MODBUS_VALVE,
     PID_MODBUS_WATER_METER,
     PID_SINGLE_CHANNEL_LIGHT_SWITCH,
@@ -956,7 +957,32 @@ async def test_frequency_converter_rejects_unsafe_requests(changes: dict[str, ob
         )
 
 
+def test_modbus_occupancy_normalization() -> None:
+    assert normalize_subdevice_state(
+        PID_MODBUS_OCCUPANCY,
+        {
+            "humanDetected": 1,
+            "address": 12,
+            "devicename": " lobby ",
+            "modbusreadresult": 0,
+            "modbuswriteresult": 1,
+        },
+    ) == {
+        "occupancy": True,
+        "address": 12,
+        "devicename": "lobby",
+        "modbusreadresult": "success",
+        "modbuswriteresult": "failure",
+    }
+def test_modbus_occupancy_rejects_invalid_values() -> None:
+    assert normalize_subdevice_state(
+        PID_MODBUS_OCCUPANCY,
+        {"humanDetected": 2, "address": 256, "devicename": " ", "modbusreadresult": 3},
+    ) == {}
+
+
 async def test_valve_state_normalization_uses_documented_range() -> None:
+
     values = normalize_subdevice_state(
         PID_MODBUS_VALVE,
         {

@@ -44,6 +44,7 @@ from aiolinknlink import (
     PID_MODBUS_ELECTRICITY_METER,
     PID_MODBUS_FREQUENCY_CONVERTER,
     PID_MODBUS_MULTI_SENSOR,
+    PID_MODBUS_OCCUPANCY,
     PID_MODBUS_VALVE,
     PID_MODBUS_WATER_METER,
     PID_SMART_BREAKER,
@@ -506,6 +507,18 @@ def _gas_boiler_sensors() -> tuple[SensorEntityDescription, ...]:
 GAS_BOILER_RESET_SENSORS = _gas_boiler_sensors()
 GAS_BOILER_SENSORS = _gas_boiler_sensors()
 
+MODBUS_OCCUPANCY_SENSORS = (
+    SensorEntityDescription(
+        key="address",
+        name="Modbus address",
+        translation_key="modbus_address",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
+        icon="mdi:numeric",
+    ),
+    _DEVICE_NAME_SENSOR,
+    *_MODBUS_RESULT_SENSORS,
+)
 VALVE_SENSORS = (
     SensorEntityDescription(
         key="opening_degree",
@@ -1049,6 +1062,7 @@ SENSORS_BY_PID = {
     PID_GAS_BOILER: GAS_BOILER_SENSORS,
     PID_MODBUS_FREQUENCY_CONVERTER: FREQUENCY_CONVERTER_SENSORS,
     PID_MODBUS_VALVE: VALVE_SENSORS,
+    PID_MODBUS_OCCUPANCY: MODBUS_OCCUPANCY_SENSORS,
     PID_MODBUS_WATER_METER: MODBUS_WATER_SENSORS,
     PID_MODBUS_ELECTRICITY_METER: MODBUS_ELECTRICITY_METER_SENSORS,
     PID_SMART_BREAKER: SMART_BREAKER_SENSORS,

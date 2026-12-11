@@ -18,6 +18,7 @@ from aiolinknlink import (
     PID_ESENSOR_2000_GEN1,
     PID_ESENSOR_2000_GEN2,
     PID_MODBUS_ELECTRICITY_METER,
+    PID_MODBUS_OCCUPANCY,
     PID_SR3_SENSOR,
     TYPE_EMOTION,
     TYPE_EMOTION_WIRE,
@@ -73,6 +74,14 @@ DTU_BINARY_SENSORS = tuple(
     )
     for channel in range(1, 4)
 )
+MODBUS_OCCUPANCY_BINARY_SENSORS = (
+    BinarySensorEntityDescription(
+        key="occupancy",
+        name="Occupancy",
+        translation_key="occupancy",
+        device_class=BinarySensorDeviceClass.OCCUPANCY,
+    ),
+)
 MODBUS_ELECTRICITY_METER_BINARY_SENSORS = tuple(
     BinarySensorEntityDescription(
         key=f"{phase}phaseoverload",
@@ -97,6 +106,7 @@ BINARY_SENSORS_BY_PID = {
     PID_ESENSOR_2000_GEN2: SR3_BINARY_SENSORS,
     PID_DTU: DTU_BINARY_SENSORS,
     PID_MODBUS_ELECTRICITY_METER: MODBUS_ELECTRICITY_METER_BINARY_SENSORS,
+    PID_MODBUS_OCCUPANCY: MODBUS_OCCUPANCY_BINARY_SENSORS,
     PID_DLT645_ELECTRICITY_METER: DLT645_ELECTRICITY_METER_BINARY_SENSORS,
 }
 

@@ -98,6 +98,11 @@ Both boiler profiles were implemented from the device definitions without
 hardware verification. Missing, boolean, and out-of-range values stay unknown.
 
 PID `0000000000000000000000000b160100` Modbus valves expose:
+PID `0000000000000000000000009d170100` Modbus occupancy sensors expose one
+occupancy binary sensor. `humanDetected` is absent at `0` and present at `1`.
+Modbus address, device name, and Modbus read/write results are disabled
+diagnostics. The profile is read-only and has not been verified on hardware.
+
 
 - a read-only opening from 0 to 100%;
 - a confirmed opening setpoint from 0 to 100% in 1% steps;
