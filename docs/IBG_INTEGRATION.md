@@ -59,6 +59,22 @@ PID `0000000000000000000000000f160100` Modbus multifunction sensors expose:
 The profile is read-only. Modbus addresses, transport results, device
 configuration, and unreviewed response fields are not exposed to HA.
 
+PID `000000000000000000000000ff140100` Modbus air-quality sensors expose:
+
+- temperature divided by 10 and reported natively in °C, from -20.0 to 65.0;
+- relative humidity divided by 10 and reported as a percentage, from 0.0 to 100.0;
+- PM1, PM2.5, and PM10 concentrations from 0 to 1000 µg/m³;
+- formaldehyde concentration from 0 to 1000 µg/m³;
+- VOC concentration from 0 to 65535 µg/m³;
+- carbon dioxide concentration from 400 to 60000 ppm;
+- carbon monoxide concentration from 0 to 10000 ppm;
+- the Modbus address as a disabled diagnostic entity.
+
+The profile is read-only and was implemented from the device definition without
+hardware verification. Missing, boolean, and out-of-range values stay unknown;
+the integration does not invent a zero reading. Formaldehyde and VOC stay in
+the documented µg/m³ unit and are not converted from ppb.
+
 PID `00000000000000000000000034150100` Modbus water meters expose:
 
 - cumulative positive flow divided by 100 and reported in m³ with a
@@ -275,7 +291,7 @@ Each PID `05000100` device has six entities. Each PID `31130100` device has 19
 entities: seven switches and twelve sensors. Each PID `0b150100` DTU has 20
 entities: two switches, eleven sensors, three binary sensors, one number, and three selects.
 Each PID `93150100` Modbus air conditioner has two entities: one climate entity
-and one diagnostic fault-code sensor. Each PID `0f160100` Modbus multifunction
+and one diagnostic fault-code sensor. Each PID `ff140100` Modbus air-quality sensor exposes the documented temperature, humidity, particulate, formaldehyde, VOC, carbon dioxide, and carbon monoxide measurements, plus a disabled Modbus-address diagnostic. Each PID `0f160100` Modbus multifunction
 sensor has four measurement entities. Each PID `34150100` Modbus water meter
 has two entities: cumulative water and instantaneous flow. Each PID `2b160100`
 water-cooled air-conditioner panel has one climate entity. Each PID `ed140100`

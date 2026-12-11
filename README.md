@@ -98,7 +98,8 @@ asyncio.run(main())
 
 Supported iBG profiles include the RF environment/occupancy sensor, the
 seven-channel controller, the DTU, PID `93150100` Modbus air conditioners, PID
-`0f160100` Modbus multifunction sensors, PID `34150100` Modbus water meters,
+`0f160100` Modbus multifunction sensors, PID `ff140100` Modbus
+air-quality sensors, PID `34150100` Modbus water meters,
 PID `40160100` Modbus smart breakers, PID `ed140100` Modbus electricity meters, PID `d10f0100` DLT645 electricity
 meters, PID `2b160100` RF water-cooled air-conditioner panels, PID `9b100100`
 433 MHz eAC1 smart air-conditioner panels, PID `b5120100` first-generation
@@ -107,7 +108,9 @@ environmental sensors. The Home Assistant
 integration exposes both air-conditioner profiles as native climate entities
 with confirmed power, mode, fan-speed, and target-temperature writes.
 Multifunction sensors expose temperature, carbon dioxide, humidity, and
-illuminance measurements. Water meters expose cumulative consumption and
+illuminance measurements. Air-quality sensors expose temperature, humidity,
+PM1, PM2.5, PM10, formaldehyde, VOC, carbon dioxide, and carbon monoxide in
+the documented engineering units. Water meters expose cumulative consumption and
 instantaneous volume flow when reported by the device. Electricity meters
 expose the active energy, voltage, current, power, power factor, harmonic
 current, frequency, overload, and Modbus diagnostic fields that the gateway

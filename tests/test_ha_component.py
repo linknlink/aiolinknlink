@@ -33,6 +33,7 @@ from aiolinknlink import (  # noqa: E402
     PID_ESENSOR_2000_GEN1,
     PID_ESENSOR_2000_GEN2,
     PID_MODBUS_AC,
+    PID_MODBUS_AIR_QUALITY,
     PID_MODBUS_ELECTRICITY_METER,
     PID_MODBUS_MULTI_SENSOR,
     PID_MODBUS_WATER_METER,
@@ -85,6 +86,7 @@ from custom_components.linknlink.sensor import (  # noqa: E402
     EAC1_SENSORS,
     ESENSOR_2000_GEN1_SENSORS,
     MODBUS_AC_SENSORS,
+    MODBUS_AIR_QUALITY_SENSORS,
     MODBUS_ELECTRICITY_METER_SENSORS,
     MODBUS_MULTI_SENSORS,
     MODBUS_WATER_SENSORS,
@@ -196,9 +198,7 @@ def test_entity_availability_and_safe_value() -> None:
 
     assert entity.available
     assert entity._value() == 25.5
-    assert entity.device_info["identifiers"] == {
-        ("linknlink", f"{GATEWAY.id}_{SUBDEVICE.did}")
-    }
+    assert entity.device_info["identifiers"] == {("linknlink", f"{GATEWAY.id}_{SUBDEVICE.did}")}
     assert entity.device_info["model_id"] == SUBDEVICE.pid
     assert entity.device_info["via_device"] == ("linknlink", GATEWAY.id)
 
@@ -845,6 +845,7 @@ def test_entity_catalogs_are_pid_specific() -> None:
     assert len(SR3_SENSORS) == 4
     assert len(MODBUS_AC_SENSORS) == 1
     assert len(MODBUS_MULTI_SENSORS) == 4
+    assert len(MODBUS_AIR_QUALITY_SENSORS) == 10
     assert len(MODBUS_WATER_SENSORS) == 2
     assert len(MODBUS_ELECTRICITY_METER_SENSORS) == 34
     assert len(MODBUS_ELECTRICITY_METER_BINARY_SENSORS) == 3
@@ -856,6 +857,7 @@ def test_entity_catalogs_are_pid_specific() -> None:
     assert SENSORS_BY_PID[PID_DTU] == DTU_ELECTRICAL_SENSORS
     assert SENSORS_BY_PID[PID_MODBUS_AC] == MODBUS_AC_SENSORS
     assert SENSORS_BY_PID[PID_MODBUS_MULTI_SENSOR] == MODBUS_MULTI_SENSORS
+    assert SENSORS_BY_PID[PID_MODBUS_AIR_QUALITY] == MODBUS_AIR_QUALITY_SENSORS
     assert SENSORS_BY_PID[PID_MODBUS_WATER_METER] == MODBUS_WATER_SENSORS
     assert SENSORS_BY_PID[PID_MODBUS_ELECTRICITY_METER] == MODBUS_ELECTRICITY_METER_SENSORS
     assert SENSORS_BY_PID[PID_SMART_BREAKER] == SMART_BREAKER_SENSORS
@@ -967,6 +969,7 @@ def test_entity_translations_cover_parameter_derived_names() -> None:
         assert all(description.translation_key in sensor_names for description in BOX7_SENSORS)
         assert all(description.translation_key in sensor_names for description in DTU_ANALOG_INPUTS)
         assert all(description.translation_key in sensor_names for description in MODBUS_MULTI_SENSORS)
+        assert all(description.translation_key in sensor_names for description in MODBUS_AIR_QUALITY_SENSORS)
         assert all(description.translation_key in sensor_names for description in MODBUS_WATER_SENSORS)
         assert all(description.translation_key in sensor_names for description in MODBUS_ELECTRICITY_METER_SENSORS)
         assert all(description.translation_key in sensor_names for description in DLT645_ELECTRICITY_METER_SENSORS)

@@ -16,6 +16,7 @@ from aiolinknlink import (
     PID_ESENSOR_2000_GEN1,
     PID_ESENSOR_2000_GEN2,
     PID_MODBUS_AC,
+    PID_MODBUS_AIR_QUALITY,
     PID_MODBUS_ELECTRICITY_METER,
     PID_MODBUS_MULTI_SENSOR,
     PID_MODBUS_WATER_METER,
@@ -598,6 +599,60 @@ def test_modbus_multi_sensor_state_normalization_rejects_invalid_values() -> Non
         )
         == {}
     )
+
+
+def test_modbus_air_quality_state_normalization_uses_documented_scaling() -> None:
+    values = normalize_subdevice_state(
+        PID_MODBUS_AIR_QUALITY,
+        {
+            "envtemp": -200,
+            "envhumid": 1000,
+            "pm1": 1,
+            "pm25": 35,
+            "pm10": 1000,
+            "envmethanal": 80,
+            "vocvalue": 65535,
+            "CO2": 400,
+            "cogas": 0,
+            "address": 12,
+            "password": "must-not-be-exposed",
+        },
+    )
+
+    assert values == {
+        "temperature": -20.0,
+        "humidity": 100.0,
+        "pm1": 1.0,
+        "pm25": 35.0,
+        "pm10": 1000.0,
+        "formaldehyde": 80.0,
+        "volatile_organic_compounds": 65535.0,
+        "carbon_dioxide": 400.0,
+        "carbon_monoxide": 0.0,
+        "address": 12,
+    }
+
+
+def test_modbus_air_quality_state_normalization_rejects_invalid_values() -> None:
+    assert (
+        normalize_subdevice_state(
+            PID_MODBUS_AIR_QUALITY,
+            {
+                "envtemp": -201,
+                "envhumid": True,
+                "pm1": 1001,
+                "pm25": -1,
+                "pm10": "100",
+                "envmethanal": 1001,
+                "vocvalue": 65536,
+                "CO2": 399,
+                "cogas": 10001,
+                "address": 256,
+            },
+        )
+        == {}
+    )
+    assert normalize_subdevice_state(PID_MODBUS_AIR_QUALITY, {"pm25": 12, "CO2": None}) == {"pm25": 12.0}
 
 
 def test_modbus_water_meter_state_normalization_uses_documented_scaling() -> None:

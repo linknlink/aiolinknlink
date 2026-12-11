@@ -88,6 +88,24 @@
       "carbon_dioxide": {
         "name": "Carbon dioxide"
       },
+      "pm1": {
+        "name": "PM1"
+      },
+      "pm25": {
+        "name": "PM2.5"
+      },
+      "pm10": {
+        "name": "PM10"
+      },
+      "formaldehyde": {
+        "name": "Formaldehyde"
+      },
+      "volatile_organic_compounds": {
+        "name": "Volatile organic compounds"
+      },
+      "carbon_monoxide": {
+        "name": "Carbon monoxide"
+      },
       "total_water": {
         "name": "Total water"
       },

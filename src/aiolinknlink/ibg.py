@@ -20,6 +20,7 @@ PID_BOX7_CONTROLLER = "00000000000000000000000031130100"
 PID_DTU = "0000000000000000000000000b150100"
 PID_MODBUS_AC = "00000000000000000000000093150100"
 PID_MODBUS_MULTI_SENSOR = "0000000000000000000000000f160100"
+PID_MODBUS_AIR_QUALITY = "000000000000000000000000ff140100"
 PID_MODBUS_WATER_METER = "00000000000000000000000034150100"
 PID_MODBUS_ELECTRICITY_METER = "000000000000000000000000ed140100"
 PID_DLT645_ELECTRICITY_METER = "000000000000000000000000d10f0100"
@@ -40,6 +41,7 @@ SUPPORTED_SUBDEVICE_PIDS = frozenset(
         PID_DTU,
         PID_MODBUS_AC,
         PID_MODBUS_MULTI_SENSOR,
+        PID_MODBUS_AIR_QUALITY,
         PID_MODBUS_WATER_METER,
         PID_MODBUS_ELECTRICITY_METER,
         PID_DLT645_ELECTRICITY_METER,
@@ -560,6 +562,8 @@ def normalize_subdevice_state(pid: str, payload: dict[str, Any]) -> dict[str, An
         return _normalize_modbus_ac_state(payload)
     if pid.lower() == PID_MODBUS_MULTI_SENSOR:
         return _normalize_modbus_multi_sensor_state(payload)
+    if pid.lower() == PID_MODBUS_AIR_QUALITY:
+        return _normalize_modbus_air_quality_state(payload)
     if pid.lower() == PID_MODBUS_WATER_METER:
         return _normalize_modbus_water_meter_state(payload)
     if pid.lower() == PID_MODBUS_ELECTRICITY_METER:
@@ -823,6 +827,31 @@ def _normalize_modbus_multi_sensor_state(payload: dict[str, Any]) -> dict[str, i
         raw = _number(payload.get(raw_key))
         if raw is not None and minimum <= raw <= maximum:
             values[normalized_key] = raw / divisor
+    return values
+
+
+def _normalize_modbus_air_quality_state(payload: dict[str, Any]) -> dict[str, int | float]:
+    """Normalize the documented read-only Modbus air-quality profile."""
+    values: dict[str, int | float] = {}
+    scaled_fields = {
+        "envtemp": ("temperature", -200, 650, 10),
+        "envhumid": ("humidity", 0, 1000, 10),
+        "pm1": ("pm1", 0, 1000, 1),
+        "pm25": ("pm25", 0, 1000, 1),
+        "pm10": ("pm10", 0, 1000, 1),
+        "envmethanal": ("formaldehyde", 0, 1000, 1),
+        "vocvalue": ("volatile_organic_compounds", 0, 65_535, 1),
+        "CO2": ("carbon_dioxide", 400, 60_000, 1),
+        "cogas": ("carbon_monoxide", 0, 10_000, 1),
+    }
+    for raw_key, (normalized_key, minimum, maximum, divisor) in scaled_fields.items():
+        raw = _number(payload.get(raw_key))
+        if raw is not None and minimum <= raw <= maximum:
+            values[normalized_key] = raw / divisor
+
+    address = payload.get("address")
+    if isinstance(address, int) and not isinstance(address, bool) and 0 <= address <= 255:
+        values["address"] = address
     return values
 
 

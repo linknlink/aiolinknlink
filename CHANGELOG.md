@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Add PID `ff140100` Modbus air-quality sensors for temperature, humidity,
+  PM1, PM2.5, PM10, formaldehyde, VOC, carbon dioxide, and carbon monoxide.
+  The Modbus address is a disabled diagnostic. The profile is read-only and
+  has not been verified on hardware.
 - Add writable DTU analog-input mode selects for `date1_type`, `date2_type`,
   and `date3_type`. Each select is current (`0`) or voltage (`1`) and must be
   confirmed by the device before Home Assistant updates it.

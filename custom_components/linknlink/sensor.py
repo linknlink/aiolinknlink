@@ -7,6 +7,7 @@ from typing import Any
 
 from homeassistant.components.sensor import SensorDeviceClass, SensorEntity, SensorEntityDescription, SensorStateClass
 from homeassistant.const import (
+    CONCENTRATION_MICROGRAMS_PER_CUBIC_METER,
     CONCENTRATION_PARTS_PER_MILLION,
     LIGHT_LUX,
     PERCENTAGE,
@@ -35,6 +36,7 @@ from aiolinknlink import (
     PID_ESENSOR_2000_GEN1,
     PID_ESENSOR_2000_GEN2,
     PID_MODBUS_AC,
+    PID_MODBUS_AIR_QUALITY,
     PID_MODBUS_ELECTRICITY_METER,
     PID_MODBUS_MULTI_SENSOR,
     PID_MODBUS_WATER_METER,
@@ -290,6 +292,76 @@ MODBUS_MULTI_SENSORS = (
     ),
     SR3_SENSORS[1],
     SR3_SENSORS[2],
+)
+
+
+MODBUS_AIR_QUALITY_SENSORS = (
+    SR3_SENSORS[0],
+    SR3_SENSORS[1],
+    SensorEntityDescription(
+        key="pm1",
+        name="PM1",
+        translation_key="pm1",
+        device_class=SensorDeviceClass.PM1,
+        native_unit_of_measurement=CONCENTRATION_MICROGRAMS_PER_CUBIC_METER,
+        state_class=SensorStateClass.MEASUREMENT,
+    ),
+    SensorEntityDescription(
+        key="pm25",
+        name="PM2.5",
+        translation_key="pm25",
+        device_class=SensorDeviceClass.PM25,
+        native_unit_of_measurement=CONCENTRATION_MICROGRAMS_PER_CUBIC_METER,
+        state_class=SensorStateClass.MEASUREMENT,
+    ),
+    SensorEntityDescription(
+        key="pm10",
+        name="PM10",
+        translation_key="pm10",
+        device_class=SensorDeviceClass.PM10,
+        native_unit_of_measurement=CONCENTRATION_MICROGRAMS_PER_CUBIC_METER,
+        state_class=SensorStateClass.MEASUREMENT,
+    ),
+    SensorEntityDescription(
+        key="formaldehyde",
+        name="Formaldehyde",
+        translation_key="formaldehyde",
+        icon="mdi:molecule",
+        native_unit_of_measurement=CONCENTRATION_MICROGRAMS_PER_CUBIC_METER,
+        state_class=SensorStateClass.MEASUREMENT,
+    ),
+    SensorEntityDescription(
+        key="volatile_organic_compounds",
+        name="Volatile organic compounds",
+        translation_key="volatile_organic_compounds",
+        device_class=SensorDeviceClass.VOLATILE_ORGANIC_COMPOUNDS,
+        native_unit_of_measurement=CONCENTRATION_MICROGRAMS_PER_CUBIC_METER,
+        state_class=SensorStateClass.MEASUREMENT,
+    ),
+    SensorEntityDescription(
+        key="carbon_dioxide",
+        name="Carbon dioxide",
+        translation_key="carbon_dioxide",
+        device_class=SensorDeviceClass.CO2,
+        native_unit_of_measurement=CONCENTRATION_PARTS_PER_MILLION,
+        state_class=SensorStateClass.MEASUREMENT,
+    ),
+    SensorEntityDescription(
+        key="carbon_monoxide",
+        name="Carbon monoxide",
+        translation_key="carbon_monoxide",
+        device_class=SensorDeviceClass.CO,
+        native_unit_of_measurement=CONCENTRATION_PARTS_PER_MILLION,
+        state_class=SensorStateClass.MEASUREMENT,
+    ),
+    SensorEntityDescription(
+        key="address",
+        name="Modbus address",
+        translation_key="modbus_address",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
+        icon="mdi:numeric",
+    ),
 )
 
 MODBUS_WATER_SENSORS = (
@@ -692,6 +764,7 @@ SENSORS_BY_PID = {
     PID_DTU: DTU_ELECTRICAL_SENSORS,
     PID_MODBUS_AC: MODBUS_AC_SENSORS,
     PID_MODBUS_MULTI_SENSOR: MODBUS_MULTI_SENSORS,
+    PID_MODBUS_AIR_QUALITY: MODBUS_AIR_QUALITY_SENSORS,
     PID_MODBUS_WATER_METER: MODBUS_WATER_SENSORS,
     PID_MODBUS_ELECTRICITY_METER: MODBUS_ELECTRICITY_METER_SENSORS,
     PID_SMART_BREAKER: SMART_BREAKER_SENSORS,
