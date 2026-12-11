@@ -87,7 +87,8 @@ SMART_BREAKER_STATE_FIELD = "state"
 SMART_BREAKER_WRITABLE_FIELDS = frozenset({SMART_BREAKER_POWER_FIELD})
 DTU_POWER_FIELDS = frozenset(f"pwr{channel}" for channel in range(1, 3))
 DTU_VOLTAGE_OUTPUT_FIELD = "voltage"
-DTU_WRITABLE_FIELDS = DTU_POWER_FIELDS | {DTU_VOLTAGE_OUTPUT_FIELD}
+DTU_ANALOG_MODE_FIELDS = frozenset(f"date{channel}_type" for channel in range(1, 4))
+DTU_WRITABLE_FIELDS = DTU_POWER_FIELDS | {DTU_VOLTAGE_OUTPUT_FIELD} | DTU_ANALOG_MODE_FIELDS
 MODBUS_AC_POWER_FIELD = "pwr"
 MODBUS_AC_FAN_FIELD = "mark"
 MODBUS_AC_MODE_FIELD = "ac_mode"
@@ -452,6 +453,12 @@ class IbgClient:
                         raise IbgProtocolError("eAC1 target temperature must be between 16 and 30 C")
                 request_values[key] = integer
                 expected_values[key] = integer
+                continue
+            if key in DTU_ANALOG_MODE_FIELDS:
+                if not isinstance(value, int) or isinstance(value, bool) or value not in {0, 1}:
+                    raise IbgProtocolError("DTU analog input mode must be 0 (current) or 1 (voltage)")
+                request_values[key] = value
+                expected_values[key] = value
                 continue
             number = _number(value)
             if key != DTU_VOLTAGE_OUTPUT_FIELD or number is None or not 0 <= number <= 10:

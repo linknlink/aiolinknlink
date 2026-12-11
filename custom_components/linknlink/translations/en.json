@@ -185,6 +185,20 @@
       "key_lock": {"name": "Key lock"},
       "panel_backlight": {"name": "Panel backlight"},
       "breaker": {"name": "Breaker"}
+    },
+    "select": {
+      "analog_input_1_mode": {
+        "name": "Analog input 1 mode",
+        "state": {"current": "Current", "voltage": "Voltage"}
+      },
+      "analog_input_2_mode": {
+        "name": "Analog input 2 mode",
+        "state": {"current": "Current", "voltage": "Voltage"}
+      },
+      "analog_input_3_mode": {
+        "name": "Analog input 3 mode",
+        "state": {"current": "Current", "voltage": "Voltage"}
+      }
     }
   }
 }

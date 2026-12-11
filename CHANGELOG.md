@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Add writable DTU analog-input mode selects for `date1_type`, `date2_type`,
+  and `date3_type`. Each select is current (`0`) or voltage (`1`) and must be
+  confirmed by the device before Home Assistant updates it.
+
 ## 0.19.12 - 2026-11-25
 
 - Store each iBG subdevice's full PID in the Home Assistant device registry

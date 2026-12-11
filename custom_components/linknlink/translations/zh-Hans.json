@@ -185,6 +185,20 @@
       "key_lock": {"name": "按键锁定"},
       "panel_backlight": {"name": "面板背光"},
       "breaker": {"name": "空开"}
+    },
+    "select": {
+      "analog_input_1_mode": {
+        "name": "模拟量输入1模式",
+        "state": {"current": "电流", "voltage": "电压"}
+      },
+      "analog_input_2_mode": {
+        "name": "模拟量输入2模式",
+        "state": {"current": "电流", "voltage": "电压"}
+      },
+      "analog_input_3_mode": {
+        "name": "模拟量输入3模式",
+        "state": {"current": "电流", "voltage": "电压"}
+      }
     }
   }
 }

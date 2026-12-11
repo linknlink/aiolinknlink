@@ -28,6 +28,8 @@ after the controller confirms the requested value.
 PID `0000000000000000000000000b150100` DTUs expose:
 
 - two confirmed read/write switches (`pwr1` and `pwr2`);
+- three configuration selects for `date1_type`, `date2_type`, and `date3_type`
+  (`0` current, `1` voltage);
 - three analog input values whose `dateN_type` mode selects mA (`0`) or V (`1`);
 - one confirmed 0-10 V number output in 0.1 V steps;
 - current power, total energy, and three-phase voltage/current;
@@ -270,8 +272,8 @@ the `LINKNLINK_IBG_LOCAL_KEY` environment variable. Output contains counts and
 field names only; it excludes device identifiers, names, state values, and keys.
 
 Each PID `05000100` device has six entities. Each PID `31130100` device has 19
-entities: seven switches and twelve sensors. Each PID `0b150100` DTU has 17
-entities: two switches, eleven sensors, three binary sensors, and one number.
+entities: seven switches and twelve sensors. Each PID `0b150100` DTU has 20
+entities: two switches, eleven sensors, three binary sensors, one number, and three selects.
 Each PID `93150100` Modbus air conditioner has two entities: one climate entity
 and one diagnostic fault-code sensor. Each PID `0f160100` Modbus multifunction
 sensor has four measurement entities. Each PID `34150100` Modbus water meter

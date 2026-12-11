@@ -1349,6 +1349,69 @@ async def test_dtu_set_state_encodes_voltage_and_confirms_all_fields() -> None:
     assert state.values == {"pwr1": False, "pwr2": True, "voltage": 7.5}
 
 
+async def test_dtu_set_state_encodes_analog_input_modes() -> None:
+    device = IbgSubDevice(DTU_DID, PID_DTU, "DTU", True)
+
+    async def exchange(
+        _ip: str,
+        _port: int,
+        packet: bytes,
+        _timeout: float,
+        _accept: dna.PacketAcceptor | None,
+    ) -> bytes:
+        _header, body = dna.parse_blc_packet(packet)
+        _aes, plain = dna.parse_blc_encrypted_payload(body, SESSION_KEY)
+        frame = gateway.parse_gateway_frame(plain)
+        assert frame.command_type == gateway.CMD_SET_STATUS
+        assert frame.payload == {
+            "did": DTU_DID,
+            "date1_type": 0,
+            "date2_type": 1,
+            "date3_type": 0,
+        }
+        return _response_packet(
+            packet,
+            SESSION_KEY,
+            gateway.build_gateway_frame(
+                gateway.CMD_STATUS_RESPONSE,
+                {
+                    "did": DTU_DID,
+                    "pid": PID_DTU,
+                    "date1_type": 0,
+                    "d1": 1234,
+                    "date2_type": 1,
+                    "d2": 750,
+                    "date3_type": 0,
+                    "d3": 50,
+                },
+            ),
+        )
+
+    state = await IbgClient().set_subdevice_state(
+        IbgSession(device=GATEWAY, session_key=SESSION_KEY),
+        device,
+        {"date1_type": 0, "date2_type": 1, "date3_type": 0},
+        exchange=exchange,
+    )
+
+    assert state.values["date1_type"] == 0
+    assert state.values["d1"] == 12.34
+    assert state.values["date2_type"] == 1
+    assert state.values["d2"] == 7.5
+    assert state.values["date3_type"] == 0
+    assert state.values["d3"] == 0.5
+
+
+async def test_dtu_set_state_rejects_invalid_analog_input_mode() -> None:
+    device = IbgSubDevice(DTU_DID, PID_DTU, "DTU", True)
+    with pytest.raises(IbgProtocolError, match="analog input mode"):
+        await IbgClient().set_subdevice_state(
+            IbgSession(device=GATEWAY, session_key=SESSION_KEY),
+            device,
+            {"date1_type": 2},
+        )
+
+
 async def test_modbus_ac_set_state_encodes_and_confirms_all_fields() -> None:
     device = IbgSubDevice(MODBUS_AC_DID, PID_MODBUS_AC, "Air conditioner", True)
 

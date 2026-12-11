@@ -76,6 +76,7 @@ from custom_components.linknlink.event import (  # noqa: E402
     IbgSceneKeyEvent,
 )
 from custom_components.linknlink.number import IbgDtuVoltageOutput  # noqa: E402
+from custom_components.linknlink.select import DTU_ANALOG_MODE_SELECTS, IbgDtuAnalogModeSelect  # noqa: E402
 from custom_components.linknlink.sensor import (  # noqa: E402
     BOX7_SENSORS,
     DLT645_ELECTRICITY_METER_SENSORS,
@@ -85,10 +86,10 @@ from custom_components.linknlink.sensor import (  # noqa: E402
     ESENSOR_2000_GEN1_SENSORS,
     MODBUS_AC_SENSORS,
     MODBUS_ELECTRICITY_METER_SENSORS,
-    SMART_BREAKER_SENSORS,
     MODBUS_MULTI_SENSORS,
     MODBUS_WATER_SENSORS,
     SENSORS_BY_PID,
+    SMART_BREAKER_SENSORS,
     SR3_SENSORS,
     IbgDtuAnalogInputSensor,
     IbgSensor,
@@ -633,6 +634,14 @@ async def test_dtu_entities_use_input_modes_and_confirmed_controls() -> None:
     await output.async_set_native_value(7.5)
     coordinator.async_set_subdevice_state.assert_awaited_once_with(device.did, {"voltage": 7.5})
 
+    current_mode = IbgDtuAnalogModeSelect(coordinator, device.did, DTU_ANALOG_MODE_SELECTS[0])
+    voltage_mode = IbgDtuAnalogModeSelect(coordinator, device.did, DTU_ANALOG_MODE_SELECTS[1])
+    assert current_mode.current_option == "current"
+    assert voltage_mode.current_option == "voltage"
+    assert current_mode.options == ["current", "voltage"]
+    await current_mode.async_select_option("voltage")
+    coordinator.async_set_subdevice_state.assert_awaited_with(device.did, {"date1_type": 1})
+
 
 async def test_modbus_ac_climate_maps_state_and_uses_confirmed_controls() -> None:
     device = IbgSubDevice(
@@ -831,6 +840,7 @@ def test_entity_catalogs_are_pid_specific() -> None:
     assert len(EAC1_SWITCHES) == 1
     assert len(DTU_ELECTRICAL_SENSORS) == 8
     assert len(DTU_ANALOG_INPUTS) == 3
+    assert len(DTU_ANALOG_MODE_SELECTS) == 3
     assert len(DTU_BINARY_SENSORS) == 3
     assert len(SR3_SENSORS) == 4
     assert len(MODBUS_AC_SENSORS) == 1
@@ -950,6 +960,7 @@ def test_entity_translations_cover_parameter_derived_names() -> None:
         sensor_names = catalog["entity"]["sensor"]
         binary_sensor_names = catalog["entity"]["binary_sensor"]
         number_names = catalog["entity"]["number"]
+        select_names = catalog["entity"]["select"]
         switch_names = catalog["entity"]["switch"]
         climate_names = catalog["entity"]["climate"]
         event_names = catalog["entity"]["event"]
@@ -977,6 +988,9 @@ def test_entity_translations_cover_parameter_derived_names() -> None:
         assert all(description.translation_key in switch_names for description in SMART_BREAKER_SWITCHES)
         assert all(description.translation_key in switch_names for description in EAC1_SWITCHES)
         assert "voltage_output" in number_names
+        assert all(description.translation_key in select_names for description in DTU_ANALOG_MODE_SELECTS)
+        for description in DTU_ANALOG_MODE_SELECTS:
+            assert set(select_names[description.translation_key]["state"]) == {"current", "voltage"}
         assert "fault_code" in sensor_names
         assert "air_conditioner" in climate_names
         assert "water_ac_panel" in climate_names

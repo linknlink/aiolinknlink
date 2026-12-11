@@ -22,7 +22,7 @@ The iBG client supports compact DNA discovery and authentication, optional
 pre-paired local keys for locked gateways, and paginated subdevice inventory.
 PID `05000100` environment/occupancy sensors, PID `31130100` seven-channel
 controllers, and PID `0b150100` DTUs are supported. DTUs expose two confirmed
-switches, three mode-aware analog inputs, a confirmed 0-10 V output, three
+switches, three writable analog-input mode selects, three mode-aware analog inputs, a confirmed 0-10 V output, three
 signal inputs, and electrical measurements. A persistent authenticated heartbeat
 receives and acknowledges local state pushes. Gateway configuration values and
 credentials are never included in public state.
@@ -155,8 +155,9 @@ must be confirmed by the device response:
 state = await client.set_subdevice_state(session, controller, {"pwr1": True})
 ```
 
-DTU writes are restricted to boolean `pwr1`/`pwr2` values and a `voltage`
-output from 0.0 through 10.0 V in 0.1 V steps. The wire value is scaled by ten,
+DTU writes are restricted to boolean `pwr1`/`pwr2` values, analog-input modes
+`date1_type` through `date3_type` (`0` current, `1` voltage), and a `voltage`
+output from 0.0 through 10.0 V in 0.1 V steps. The voltage wire value is scaled by ten,
 and the normalized read-back must confirm the request:
 
 ```python

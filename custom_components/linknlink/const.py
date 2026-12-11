@@ -26,6 +26,7 @@ PLATFORMS = (
     Platform.EVENT,
     Platform.SWITCH,
     Platform.NUMBER,
+    Platform.SELECT,
     Platform.CLIMATE,
     Platform.REMOTE,
 )
