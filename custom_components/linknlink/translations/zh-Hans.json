@@ -17,6 +17,7 @@
   "entity": {
     "sensor": {
       "valve_opening": {"name": "开合度"},
+      "pressure_measurement": {"name": "压力"},
       "temperature": {"name": "温度"},
       "humidity": {"name": "湿度"},
       "illuminance": {"name": "照度"},

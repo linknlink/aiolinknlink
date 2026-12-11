@@ -40,6 +40,7 @@ from aiolinknlink import (  # noqa: E402
     PID_MODBUS_FREQUENCY_CONVERTER,
     PID_MODBUS_MULTI_SENSOR,
     PID_MODBUS_OCCUPANCY,
+    PID_MODBUS_PRESSURE,
     PID_MODBUS_VALVE,
     PID_MODBUS_WATER_METER,
     PID_SINGLE_CHANNEL_LIGHT_SWITCH,
@@ -111,6 +112,7 @@ from custom_components.linknlink.sensor import (  # noqa: E402
     MODBUS_ELECTRICITY_METER_SENSORS,
     MODBUS_MULTI_SENSORS,
     MODBUS_OCCUPANCY_SENSORS,
+    MODBUS_PRESSURE_SENSORS,
     MODBUS_WATER_SENSORS,
     SENSORS_BY_PID,
     SMART_BREAKER_SENSORS,
@@ -948,7 +950,7 @@ def test_entity_catalogs_are_pid_specific() -> None:
     assert len(FREQUENCY_CONVERTER_NUMBERS) == 3
     assert SENSORS_BY_PID[PID_MODBUS_VALVE] == VALVE_SENSORS
 
-def test_modbus_occupancy_catalog() -> None:
+def test_modbus_occupancy_and_pressure_catalogs() -> None:
     assert BINARY_SENSORS_BY_PID[PID_MODBUS_OCCUPANCY] == MODBUS_OCCUPANCY_BINARY_SENSORS
     assert [description.key for description in MODBUS_OCCUPANCY_BINARY_SENSORS] == ["occupancy"]
     assert SENSORS_BY_PID[PID_MODBUS_OCCUPANCY] == MODBUS_OCCUPANCY_SENSORS
@@ -958,6 +960,12 @@ def test_modbus_occupancy_catalog() -> None:
         "modbusreadresult",
         "modbuswriteresult",
     ]
+
+    assert SENSORS_BY_PID[PID_MODBUS_PRESSURE] == MODBUS_PRESSURE_SENSORS
+    pressure = MODBUS_PRESSURE_SENSORS[0]
+    assert pressure.key == "pressure"
+    assert pressure.device_class == SensorDeviceClass.PRESSURE
+    assert pressure.native_unit_of_measurement == "kPa"
     assert len(VALVE_SENSORS) == 5
     assert [description.key for description in VALVE_SENSORS] == [
         "opening_degree",
@@ -1096,6 +1104,7 @@ def test_entity_translations_cover_parameter_derived_names() -> None:
             description.translation_key in binary_sensor_names
             for description in MODBUS_OCCUPANCY_BINARY_SENSORS
         )
+        assert all(description.translation_key in sensor_names for description in MODBUS_PRESSURE_SENSORS)
         assert "valve_opening_setpoint" in number_names
         assert all(description.translation_key in select_names for description, _values in FREQUENCY_CONVERTER_SELECTS)
         assert set(select_names["frequency_converter_pump_type"]["state"]) == {

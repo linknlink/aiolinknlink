@@ -17,6 +17,7 @@
   "entity": {
     "sensor": {
       "valve_opening": {"name": "Opening"},
+      "pressure_measurement": {"name": "Pressure"},
       "temperature": {"name": "Temperature"},
       "humidity": {"name": "Humidity"},
       "illuminance": {"name": "Illuminance"},

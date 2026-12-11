@@ -5,6 +5,10 @@
 - Add PID `9d170100` read-only Modbus occupancy sensors. Presence is an
   occupancy binary sensor, and address, device name, and Modbus results are
   disabled diagnostics. The profile has not been verified on hardware.
+- Add PID `bd150100` read-only Modbus pressure sensors. Pressure uses kPa after
+  dividing the documented raw value by 10. Address, device name, and Modbus
+  results are disabled diagnostics. The profile has not been verified on
+  hardware.
 
 - Add PID `0b160100` Modbus valves with a confirmed 0-100% opening setpoint
   and a read-only opening sensor. Address, device name, and Modbus results

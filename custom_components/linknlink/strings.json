@@ -31,6 +31,9 @@
       "valve_opening": {
         "name": "Opening"
       },
+      "pressure_measurement": {
+        "name": "Pressure"
+      },
       "humidity": {
         "name": "Humidity"
       },

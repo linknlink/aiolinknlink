@@ -26,6 +26,7 @@ PID_GAS_BOILER = "00000000000000000000000023160100"
 PID_MODBUS_FREQUENCY_CONVERTER = "000000000000000000000000f7140100"
 PID_MODBUS_VALVE = "0000000000000000000000000b160100"
 PID_MODBUS_OCCUPANCY = "0000000000000000000000009d170100"
+PID_MODBUS_PRESSURE = "000000000000000000000000bd150100"
 PID_MODBUS_WATER_METER = "00000000000000000000000034150100"
 PID_MODBUS_ELECTRICITY_METER = "000000000000000000000000ed140100"
 PID_DLT645_ELECTRICITY_METER = "000000000000000000000000d10f0100"
@@ -52,6 +53,7 @@ SUPPORTED_SUBDEVICE_PIDS = frozenset(
         PID_MODBUS_FREQUENCY_CONVERTER,
         PID_MODBUS_VALVE,
         PID_MODBUS_OCCUPANCY,
+        PID_MODBUS_PRESSURE,
         PID_MODBUS_WATER_METER,
         PID_MODBUS_ELECTRICITY_METER,
         PID_DLT645_ELECTRICITY_METER,
@@ -690,6 +692,8 @@ def normalize_subdevice_state(pid: str, payload: dict[str, Any]) -> dict[str, An
         return _normalize_valve_state(payload)
     if pid.lower() == PID_MODBUS_OCCUPANCY:
         return _normalize_modbus_occupancy_state(payload)
+    if pid.lower() == PID_MODBUS_PRESSURE:
+        return _normalize_modbus_pressure_state(payload)
     if pid.lower() == PID_MODBUS_WATER_METER:
         return _normalize_modbus_water_meter_state(payload)
     if pid.lower() == PID_MODBUS_ELECTRICITY_METER:
@@ -1116,6 +1120,19 @@ def _normalize_modbus_occupancy_state(payload: dict[str, Any]) -> dict[str, int 
         values["occupancy"] = presence
     elif isinstance(presence, int) and not isinstance(presence, bool) and presence in {0, 1}:
         values["occupancy"] = bool(presence)
+    address = payload.get("address")
+    if isinstance(address, int) and not isinstance(address, bool) and 0 <= address <= 255:
+        values["address"] = address
+    _normalize_modbus_diagnostics(payload, values)
+    return values
+
+
+def _normalize_modbus_pressure_state(payload: dict[str, Any]) -> dict[str, int | float | str]:
+    """Normalize the documented read-only Modbus pressure sensor."""
+    values: dict[str, int | float | str] = {}
+    pressure = _number(payload.get("pressure"))
+    if pressure is not None and -32_768 <= pressure <= 32_767:
+        values["pressure"] = pressure / 10
     address = payload.get("address")
     if isinstance(address, int) and not isinstance(address, bool) and 0 <= address <= 255:
         values["address"] = address

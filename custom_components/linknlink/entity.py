@@ -26,6 +26,7 @@ SUBDEVICE_MODELS = {
     "000000000000000000000000f7140100": "Modbus frequency converter",
     "0000000000000000000000000b160100": "Modbus valve",
     "0000000000000000000000009d170100": "Modbus occupancy sensor",
+    "000000000000000000000000bd150100": "Modbus pressure sensor",
     "00000000000000000000000034150100": "Modbus water meter",
     "000000000000000000000000ed140100": "Modbus electricity meter",
     "000000000000000000000000d10f0100": "DLT645 electricity meter",

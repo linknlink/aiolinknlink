@@ -23,6 +23,7 @@ from aiolinknlink import (
     PID_MODBUS_FREQUENCY_CONVERTER,
     PID_MODBUS_MULTI_SENSOR,
     PID_MODBUS_OCCUPANCY,
+    PID_MODBUS_PRESSURE,
     PID_MODBUS_VALVE,
     PID_MODBUS_WATER_METER,
     PID_SINGLE_CHANNEL_LIGHT_SWITCH,
@@ -957,7 +958,7 @@ async def test_frequency_converter_rejects_unsafe_requests(changes: dict[str, ob
         )
 
 
-def test_modbus_occupancy_normalization() -> None:
+def test_modbus_occupancy_and_pressure_normalization() -> None:
     assert normalize_subdevice_state(
         PID_MODBUS_OCCUPANCY,
         {
@@ -974,11 +975,28 @@ def test_modbus_occupancy_normalization() -> None:
         "modbusreadresult": "success",
         "modbuswriteresult": "failure",
     }
-def test_modbus_occupancy_rejects_invalid_values() -> None:
+
+    assert normalize_subdevice_state(
+        PID_MODBUS_PRESSURE,
+        {"pressure": -15, "address": 7, "modbusreadresult": 2, "devicename": "supply"},
+    ) == {
+        "pressure": -1.5,
+        "address": 7,
+        "modbusreadresult": "partial_success",
+        "devicename": "supply",
+    }
+
+
+def test_modbus_occupancy_and_pressure_reject_invalid_values() -> None:
     assert normalize_subdevice_state(
         PID_MODBUS_OCCUPANCY,
         {"humanDetected": 2, "address": 256, "devicename": " ", "modbusreadresult": 3},
     ) == {}
+    assert normalize_subdevice_state(
+        PID_MODBUS_PRESSURE,
+        {"pressure": 32768, "address": True, "modbuswriteresult": False},
+    ) == {}
+    assert normalize_subdevice_state(PID_MODBUS_PRESSURE, {"pressure": -32768}) == {"pressure": -3276.8}
 
 
 async def test_valve_state_normalization_uses_documented_range() -> None:
