@@ -4,7 +4,10 @@
       "user": {
         "title": "Connect to a LinknLink device",
         "description": "Enter the local IP address of a supported LinknLink, iBG, eHome, eTHS, eHub, or eMotion device.",
-        "data": {"host": "Host", "local_key": "Local key (optional)"}
+        "data": {
+          "host": "Host",
+          "local_key": "Local key (optional)"
+        }
       }
     },
     "error": {
@@ -12,169 +15,592 @@
       "unknown": "Unexpected error",
       "invalid_local_key": "The local key must contain exactly 32 hexadecimal characters"
     },
-    "abort": {"already_configured": "This LinknLink device is already configured"}
+    "abort": {
+      "already_configured": "This LinknLink device is already configured"
+    }
   },
   "entity": {
     "sensor": {
-      "valve_opening": {"name": "Opening"},
+      "valve_opening": {
+        "name": "Opening"
+      },
       "electric_valve_state": {
         "name": "Valve state",
-        "state": {"closed": "Closed", "open": "Open", "partially_open": "Partially open"}
+        "state": {
+          "closed": "Closed",
+          "open": "Open",
+          "partially_open": "Partially open"
+        }
       },
       "electric_valve_motor": {
         "name": "Motor",
-        "state": {"stopped": "Stopped", "rotating": "Rotating"}
+        "state": {
+          "stopped": "Stopped",
+          "rotating": "Rotating"
+        }
       },
       "electric_valve_feedback": {
         "name": "Feedback type",
-        "state": {"voltage": "Voltage", "time": "Time"}
+        "state": {
+          "voltage": "Voltage",
+          "time": "Time"
+        }
       },
       "electric_valve_lock": {
         "name": "Lock",
-        "state": {"locked": "Locked", "unlocked": "Unlocked"}
+        "state": {
+          "locked": "Locked",
+          "unlocked": "Unlocked"
+        }
       },
-      "electric_valve_lower_voltage": {"name": "Lower voltage limit"},
-      "electric_valve_upper_voltage": {"name": "Upper voltage limit"},
-      "electric_valve_travel_time": {"name": "Travel time"},
+      "electric_valve_lower_voltage": {
+        "name": "Lower voltage limit"
+      },
+      "electric_valve_upper_voltage": {
+        "name": "Upper voltage limit"
+      },
+      "electric_valve_travel_time": {
+        "name": "Travel time"
+      },
       "electric_valve_calibration": {
         "name": "Calibration",
-        "state": {"idle": "Idle", "calibrating": "Calibrating", "success": "Success", "failure": "Failure"}
+        "state": {
+          "idle": "Idle",
+          "calibrating": "Calibrating",
+          "success": "Success",
+          "failure": "Failure"
+        }
       },
-      "electric_valve_upper_opening": {"name": "Upper opening limit"},
-      "electric_valve_lower_opening": {"name": "Lower opening limit"},
-      "pressure_measurement": {"name": "Pressure"},
-      "temperature": {"name": "Temperature"},
-      "humidity": {"name": "Humidity"},
-      "illuminance": {"name": "Illuminance"},
-      "battery": {"name": "Battery"},
-      "power": {"name": "Power"},
-      "total_energy": {"name": "Total energy"},
-      "temperature_1": {"name": "Temperature 1"},
-      "temperature_2": {"name": "Temperature 2"},
-      "temperature_3": {"name": "Temperature 3"},
-      "temperature_4": {"name": "Temperature 4"},
-      "phase_a_voltage": {"name": "Phase A voltage"},
-      "phase_b_voltage": {"name": "Phase B voltage"},
-      "phase_c_voltage": {"name": "Phase C voltage"},
-      "phase_a_current": {"name": "Phase A current"},
-      "phase_b_current": {"name": "Phase B current"},
-      "phase_c_current": {"name": "Phase C current"},
-      "analog_input_1": {"name": "Analog input 1"},
-      "analog_input_2": {"name": "Analog input 2"},
-      "analog_input_3": {"name": "Analog input 3"},
-      "fault_code": {"name": "Fault code"},
-      "carbon_dioxide": {"name": "Carbon dioxide"},
-      "pm1": {"name": "PM1"},
-      "pm25": {"name": "PM2.5"},
-      "pm10": {"name": "PM10"},
-      "formaldehyde": {"name": "Formaldehyde"},
-      "volatile_organic_compounds": {"name": "Volatile organic compounds"},
-      "carbon_monoxide": {"name": "Carbon monoxide"},
-      "total_water": {"name": "Total water"},
-      "water_flow_rate": {"name": "Water flow rate"},
-      "combined_active_energy": {"name": "Combined active energy"},
-      "forward_active_energy": {"name": "Forward active energy"},
-      "reverse_active_energy": {"name": "Reverse active energy"},
-      "line_ab_voltage": {"name": "Line AB voltage"},
-      "line_bc_voltage": {"name": "Line BC voltage"},
-      "line_ac_voltage": {"name": "Line AC voltage"},
-      "total_active_power": {"name": "Total active power"},
-      "phase_a_active_power": {"name": "Phase A active power"},
-      "phase_b_active_power": {"name": "Phase B active power"},
-      "phase_c_active_power": {"name": "Phase C active power"},
-      "combined_power_factor": {"name": "Combined power factor"},
-      "phase_a_power_factor": {"name": "Phase A power factor"},
-      "phase_b_power_factor": {"name": "Phase B power factor"},
-      "phase_c_power_factor": {"name": "Phase C power factor"},
-      "phase_a_harmonic_current": {"name": "Phase A harmonic current"},
-      "phase_b_harmonic_current": {"name": "Phase B harmonic current"},
-      "phase_c_harmonic_current": {"name": "Phase C harmonic current"},
-      "frequency": {"name": "Frequency"},
-      "phase_a_reactive_power": {"name": "Phase A reactive power"},
-      "phase_b_reactive_power": {"name": "Phase B reactive power"},
-      "phase_c_reactive_power": {"name": "Phase C reactive power"},
-      "total_reactive_power": {"name": "Total reactive power"},
-      "reported_device_name": {"name": "Reported device name"},
-      "electrical_parameters": {"name": "Electrical parameters"},
-      "modbus_address": {"name": "Modbus address"},
-      "dlt645_address": {"name": "DLT645 address"},
-      "transformer_ratio": {"name": "Transformer ratio"},
+      "electric_valve_upper_opening": {
+        "name": "Upper opening limit"
+      },
+      "electric_valve_lower_opening": {
+        "name": "Lower opening limit"
+      },
+      "pressure_measurement": {
+        "name": "Pressure"
+      },
+      "temperature": {
+        "name": "Temperature"
+      },
+      "humidity": {
+        "name": "Humidity"
+      },
+      "illuminance": {
+        "name": "Illuminance"
+      },
+      "battery": {
+        "name": "Battery"
+      },
+      "power": {
+        "name": "Power"
+      },
+      "total_energy": {
+        "name": "Total energy"
+      },
+      "temperature_1": {
+        "name": "Temperature 1"
+      },
+      "temperature_2": {
+        "name": "Temperature 2"
+      },
+      "temperature_3": {
+        "name": "Temperature 3"
+      },
+      "temperature_4": {
+        "name": "Temperature 4"
+      },
+      "phase_a_voltage": {
+        "name": "Phase A voltage"
+      },
+      "phase_b_voltage": {
+        "name": "Phase B voltage"
+      },
+      "phase_c_voltage": {
+        "name": "Phase C voltage"
+      },
+      "phase_a_current": {
+        "name": "Phase A current"
+      },
+      "phase_b_current": {
+        "name": "Phase B current"
+      },
+      "phase_c_current": {
+        "name": "Phase C current"
+      },
+      "analog_input_1": {
+        "name": "Analog input 1"
+      },
+      "analog_input_2": {
+        "name": "Analog input 2"
+      },
+      "analog_input_3": {
+        "name": "Analog input 3"
+      },
+      "fault_code": {
+        "name": "Fault code"
+      },
+      "carbon_dioxide": {
+        "name": "Carbon dioxide"
+      },
+      "pm1": {
+        "name": "PM1"
+      },
+      "pm25": {
+        "name": "PM2.5"
+      },
+      "pm10": {
+        "name": "PM10"
+      },
+      "formaldehyde": {
+        "name": "Formaldehyde"
+      },
+      "volatile_organic_compounds": {
+        "name": "Volatile organic compounds"
+      },
+      "carbon_monoxide": {
+        "name": "Carbon monoxide"
+      },
+      "total_water": {
+        "name": "Total water"
+      },
+      "water_flow_rate": {
+        "name": "Water flow rate"
+      },
+      "combined_active_energy": {
+        "name": "Combined active energy"
+      },
+      "forward_active_energy": {
+        "name": "Forward active energy"
+      },
+      "reverse_active_energy": {
+        "name": "Reverse active energy"
+      },
+      "line_ab_voltage": {
+        "name": "Line AB voltage"
+      },
+      "line_bc_voltage": {
+        "name": "Line BC voltage"
+      },
+      "line_ac_voltage": {
+        "name": "Line AC voltage"
+      },
+      "total_active_power": {
+        "name": "Total active power"
+      },
+      "phase_a_active_power": {
+        "name": "Phase A active power"
+      },
+      "phase_b_active_power": {
+        "name": "Phase B active power"
+      },
+      "phase_c_active_power": {
+        "name": "Phase C active power"
+      },
+      "combined_power_factor": {
+        "name": "Combined power factor"
+      },
+      "phase_a_power_factor": {
+        "name": "Phase A power factor"
+      },
+      "phase_b_power_factor": {
+        "name": "Phase B power factor"
+      },
+      "phase_c_power_factor": {
+        "name": "Phase C power factor"
+      },
+      "phase_a_harmonic_current": {
+        "name": "Phase A harmonic current"
+      },
+      "phase_b_harmonic_current": {
+        "name": "Phase B harmonic current"
+      },
+      "phase_c_harmonic_current": {
+        "name": "Phase C harmonic current"
+      },
+      "frequency": {
+        "name": "Frequency"
+      },
+      "phase_a_reactive_power": {
+        "name": "Phase A reactive power"
+      },
+      "phase_b_reactive_power": {
+        "name": "Phase B reactive power"
+      },
+      "phase_c_reactive_power": {
+        "name": "Phase C reactive power"
+      },
+      "total_reactive_power": {
+        "name": "Total reactive power"
+      },
+      "reported_device_name": {
+        "name": "Reported device name"
+      },
+      "electrical_parameters": {
+        "name": "Electrical parameters"
+      },
+      "modbus_address": {
+        "name": "Modbus address"
+      },
+      "dlt645_address": {
+        "name": "DLT645 address"
+      },
+      "transformer_ratio": {
+        "name": "Transformer ratio"
+      },
       "modbus_read_result": {
         "name": "Modbus read result",
-        "state": {"success": "Success", "failure": "Failure", "partial_success": "Partial success"}
+        "state": {
+          "success": "Success",
+          "failure": "Failure",
+          "partial_success": "Partial success"
+        }
       },
       "modbus_write_result": {
         "name": "Modbus write result",
-        "state": {"success": "Success", "failure": "Failure", "partial_success": "Partial success"}
+        "state": {
+          "success": "Success",
+          "failure": "Failure",
+          "partial_success": "Partial success"
+        }
       },
-      "indoor_humidity": {"name": "Indoor humidity"},
-      "wifi_signal": {"name": "Wi-Fi signal"},
-      "target_count": {"name": "Target count"},
-      "persons_in_fenced_zones": {"name": "Persons in fenced zones"},
-      "zone_1_target_count": {"name": "Zone 1 target count"},
-      "zone_2_target_count": {"name": "Zone 2 target count"},
-      "zone_3_target_count": {"name": "Zone 3 target count"},
-      "zone_4_target_count": {"name": "Zone 4 target count"},
-      "position_targets": {"name": "Position targets"},
-      "nearest_horizontal_distance": {"name": "Nearest horizontal distance"},
-      "nearest_distance": {"name": "Nearest 3D distance"},
-      "distance": {"name": "Distance"},
-      "target_distance": {"name": "Target distance"},
+      "indoor_humidity": {
+        "name": "Indoor humidity"
+      },
+      "wifi_signal": {
+        "name": "Wi-Fi signal"
+      },
+      "target_count": {
+        "name": "Target count"
+      },
+      "persons_in_fenced_zones": {
+        "name": "Persons in fenced zones"
+      },
+      "zone_1_target_count": {
+        "name": "Zone 1 target count"
+      },
+      "zone_2_target_count": {
+        "name": "Zone 2 target count"
+      },
+      "zone_3_target_count": {
+        "name": "Zone 3 target count"
+      },
+      "zone_4_target_count": {
+        "name": "Zone 4 target count"
+      },
+      "position_targets": {
+        "name": "Position targets"
+      },
+      "nearest_horizontal_distance": {
+        "name": "Nearest horizontal distance"
+      },
+      "nearest_distance": {
+        "name": "Nearest 3D distance"
+      },
+      "distance": {
+        "name": "Distance"
+      },
+      "target_distance": {
+        "name": "Target distance"
+      },
       "ac_panel_device_type": {
         "name": "Device type",
-        "state": {"water_cooled": "Water-cooled", "vrv": "VRV"}
+        "state": {
+          "water_cooled": "Water-cooled",
+          "vrv": "VRV"
+        }
       },
-      "firmware_version": {"name": "Firmware version"},
+      "firmware_version": {
+        "name": "Firmware version"
+      },
       "running_state": {
         "name": "Running state",
-        "state": {"stopped": "Stopped", "running": "Running"}
+        "state": {
+          "stopped": "Stopped",
+          "running": "Running"
+        }
       },
-      "unit_fault": {"name": "Unit fault"},
-      "medium_temperature": {"name": "Medium temperature"},
-      "supply_temperature": {"name": "Supply temperature"},
-      "return_temperature": {"name": "Return temperature"},
-      "power_on_time": {"name": "Power-on time"},
-      "pressure": {"name": "Pressure"},
-      "set_temperature": {"name": "Set temperature"},
-      "burner_time": {"name": "Burner time"},
-      "overtemperature_fault": {"name": "Overtemperature fault"},
-      "overpressure_fault": {"name": "Overpressure fault"},
-      "burner_fault": {"name": "Burner fault"},
-      "device_name": {"name": "Device name"},
+      "unit_fault": {
+        "name": "Unit fault"
+      },
+      "medium_temperature": {
+        "name": "Medium temperature"
+      },
+      "supply_temperature": {
+        "name": "Supply temperature"
+      },
+      "return_temperature": {
+        "name": "Return temperature"
+      },
+      "power_on_time": {
+        "name": "Power-on time"
+      },
+      "pressure": {
+        "name": "Pressure"
+      },
+      "set_temperature": {
+        "name": "Set temperature"
+      },
+      "burner_time": {
+        "name": "Burner time"
+      },
+      "overtemperature_fault": {
+        "name": "Overtemperature fault"
+      },
+      "overpressure_fault": {
+        "name": "Overpressure fault"
+      },
+      "burner_fault": {
+        "name": "Burner fault"
+      },
+      "device_name": {
+        "name": "Device name"
+      },
       "pump_state": {
         "name": "Pump state",
-        "state": {"normal": "Normal", "accelerating": "Accelerating", "decelerating": "Decelerating"}
+        "state": {
+          "normal": "Normal",
+          "accelerating": "Accelerating",
+          "decelerating": "Decelerating"
+        }
       },
       "rotation_status": {
         "name": "Rotation",
-        "state": {"stopped": "Not rotating", "rotating": "Rotating"}
+        "state": {
+          "stopped": "Not rotating",
+          "rotating": "Rotating"
+        }
       },
-      "runtime": {"name": "Runtime"},
-      "voltage": {"name": "Voltage"},
-      "frequency": {"name": "Frequency"},
-      "current": {"name": "Current"},
-      "total_consumption": {"name": "Total consumption"},
-      "speed": {"name": "Speed"},
-      "flow": {"name": "Flow"},
-      "frequency_feedback": {"name": "Frequency feedback"},
-      "electricity_meter_id": {"name": "Electricity meter"}
+      "runtime": {
+        "name": "Runtime"
+      },
+      "voltage": {
+        "name": "Voltage"
+      },
+      "current": {
+        "name": "Current"
+      },
+      "total_consumption": {
+        "name": "Total consumption"
+      },
+      "speed": {
+        "name": "Speed"
+      },
+      "flow": {
+        "name": "Flow"
+      },
+      "frequency_feedback": {
+        "name": "Frequency feedback"
+      },
+      "electricity_meter_id": {
+        "name": "Electricity meter"
+      },
+      "chiller_compressor_1": {
+        "name": "Compressor 1",
+        "state": {
+          "stopped": "Stopped",
+          "running": "Running"
+        }
+      },
+      "chiller_compressor_2": {
+        "name": "Compressor 2",
+        "state": {
+          "stopped": "Stopped",
+          "running": "Running"
+        }
+      },
+      "chiller_compressor_3": {
+        "name": "Compressor 3",
+        "state": {
+          "stopped": "Stopped",
+          "running": "Running"
+        }
+      },
+      "chiller_compressor_4": {
+        "name": "Compressor 4",
+        "state": {
+          "stopped": "Stopped",
+          "running": "Running"
+        }
+      },
+      "chiller_remote_state": {
+        "name": "Remote state",
+        "state": {
+          "local": "Local",
+          "remote": "Remote"
+        }
+      },
+      "chiller_device_model": {
+        "name": "Device model"
+      },
+      "chiller_start_count": {
+        "name": "Start count"
+      },
+      "chiller_priority": {
+        "name": "Priority"
+      },
+      "chiller_compressor_1_current": {
+        "name": "Compressor 1 current"
+      },
+      "chiller_compressor_2_current": {
+        "name": "Compressor 2 current"
+      },
+      "chiller_compressor_3_current": {
+        "name": "Compressor 3 current"
+      },
+      "chiller_compressor_4_current": {
+        "name": "Compressor 4 current"
+      },
+      "chiller_evaporator_outlet_temperature": {
+        "name": "Evaporator outlet temperature"
+      },
+      "chiller_condenser_outlet_temperature": {
+        "name": "Condenser outlet temperature"
+      },
+      "chiller_evaporator_inlet_temperature": {
+        "name": "Evaporator inlet temperature"
+      },
+      "chiller_condenser_inlet_temperature": {
+        "name": "Condenser inlet temperature"
+      },
+      "chiller_suction_pressure": {
+        "name": "Suction pressure"
+      },
+      "chiller_discharge_pressure": {
+        "name": "Discharge pressure"
+      },
+      "chiller_compressor_1_capacity": {
+        "name": "Compressor 1 capacity"
+      },
+      "chiller_compressor_2_capacity": {
+        "name": "Compressor 2 capacity"
+      },
+      "chiller_compressor_3_capacity": {
+        "name": "Compressor 3 capacity"
+      },
+      "chiller_compressor_4_capacity": {
+        "name": "Compressor 4 capacity"
+      },
+      "chiller_pressure_difference": {
+        "name": "Suction-discharge pressure difference"
+      },
+      "chiller_cooling_valve": {
+        "name": "Cooling valve"
+      },
+      "chiller_chilled_water_valve": {
+        "name": "Chilled-water valve"
+      },
+      "chiller_setpoint_feedback": {
+        "name": "Setpoint feedback"
+      },
+      "chiller_suction_pressure_upper": {
+        "name": "Suction pressure upper limit"
+      },
+      "chiller_discharge_pressure_upper": {
+        "name": "Discharge pressure upper limit"
+      },
+      "chiller_suction_pressure_lower": {
+        "name": "Suction pressure lower limit"
+      },
+      "chiller_discharge_pressure_lower": {
+        "name": "Discharge pressure lower limit"
+      },
+      "chiller_suction_pressure_state": {
+        "name": "Suction pressure state",
+        "state": {
+          "normal": "Normal",
+          "high": "High",
+          "low": "Low"
+        }
+      },
+      "chiller_discharge_pressure_state": {
+        "name": "Discharge pressure state",
+        "state": {
+          "normal": "Normal",
+          "high": "High",
+          "low": "Low"
+        }
+      },
+      "chiller_maintenance": {
+        "name": "Maintenance",
+        "state": {
+          "normal": "Normal",
+          "maintenance": "Maintenance"
+        }
+      },
+      "chiller_vendor": {
+        "name": "Vendor"
+      },
+      "chiller_evaporator_saturation_temperature": {
+        "name": "Evaporator saturation temperature"
+      },
+      "chiller_condenser_saturation_temperature": {
+        "name": "Condenser saturation temperature"
+      },
+      "chiller_guide_vane_opening": {
+        "name": "Guide-vane opening"
+      },
+      "chiller_load": {
+        "name": "Load"
+      },
+      "chiller_compressor_count": {
+        "name": "Compressor count"
+      },
+      "chiller_load_setpoint": {
+        "name": "Load setpoint"
+      },
+      "chiller_oil_pressure_difference": {
+        "name": "Oil pressure difference"
+      },
+      "chiller_startup_time": {
+        "name": "Startup time"
+      },
+      "chiller_rated_power": {
+        "name": "Rated power"
+      }
     },
     "binary_sensor": {
-      "occupancy": {"name": "Occupancy"},
-      "signal_input_1": {"name": "Signal input 1"},
-      "signal_input_2": {"name": "Signal input 2"},
-      "signal_input_3": {"name": "Signal input 3"},
-      "phase_a_overload": {"name": "Phase A overload"},
-      "phase_b_overload": {"name": "Phase B overload"},
-      "phase_c_overload": {"name": "Phase C overload"},
-      "position_subscription": {"name": "Position subscription"},
-      "zone_1_presence": {"name": "Zone 1 presence"},
-      "zone_2_presence": {"name": "Zone 2 presence"},
-      "zone_3_presence": {"name": "Zone 3 presence"},
-      "zone_4_presence": {"name": "Zone 4 presence"}
+      "occupancy": {
+        "name": "Occupancy"
+      },
+      "signal_input_1": {
+        "name": "Signal input 1"
+      },
+      "signal_input_2": {
+        "name": "Signal input 2"
+      },
+      "signal_input_3": {
+        "name": "Signal input 3"
+      },
+      "phase_a_overload": {
+        "name": "Phase A overload"
+      },
+      "phase_b_overload": {
+        "name": "Phase B overload"
+      },
+      "phase_c_overload": {
+        "name": "Phase C overload"
+      },
+      "position_subscription": {
+        "name": "Position subscription"
+      },
+      "zone_1_presence": {
+        "name": "Zone 1 presence"
+      },
+      "zone_2_presence": {
+        "name": "Zone 2 presence"
+      },
+      "zone_3_presence": {
+        "name": "Zone 3 presence"
+      },
+      "zone_4_presence": {
+        "name": "Zone 4 presence"
+      }
     },
     "event": {
-      "key": {"name": "Key"},
+      "key": {
+        "name": "Key"
+      },
       "esensor_key": {
         "name": "Key",
         "event_type": {
@@ -192,106 +618,227 @@
       },
       "scene_key_1": {
         "name": "Scene button 1",
-        "event_type": {"pressed": "Pressed"}
+        "event_type": {
+          "pressed": "Pressed"
+        }
       },
       "scene_key_2": {
         "name": "Scene button 2",
-        "event_type": {"pressed": "Pressed"}
+        "event_type": {
+          "pressed": "Pressed"
+        }
       },
       "scene_key_3": {
         "name": "Scene button 3",
-        "event_type": {"pressed": "Pressed"}
+        "event_type": {
+          "pressed": "Pressed"
+        }
       },
       "scene_key_4": {
         "name": "Scene button 4",
-        "event_type": {"pressed": "Pressed"}
+        "event_type": {
+          "pressed": "Pressed"
+        }
       },
       "scene_key_5": {
         "name": "Scene button 5",
-        "event_type": {"pressed": "Pressed"}
+        "event_type": {
+          "pressed": "Pressed"
+        }
       },
       "scene_key_6": {
         "name": "Scene button 6",
-        "event_type": {"pressed": "Pressed"}
+        "event_type": {
+          "pressed": "Pressed"
+        }
       }
     },
     "number": {
-      "voltage_output": {"name": "Voltage output"},
-      "valve_opening_setpoint": {"name": "Opening setpoint"},
-      "frequency_setpoint": {"name": "Frequency setpoint"},
-      "maximum_speed": {"name": "Maximum speed"},
-      "minimum_speed": {"name": "Minimum speed"},
-      "radar_sensitivity": {"name": "Sensitivity level"},
-      "radar_trigger_speed": {"name": "Trigger speed level"},
-      "radar_install_mode": {"name": "Installation mode"},
-      "radar_height": {"name": "Installation height"},
-      "radar_install_direction": {"name": "Installation direction"},
-      "radar_z_range_minimum": {"name": "Minimum Z-axis range"},
-      "radar_z_range_maximum": {"name": "Maximum Z-axis range"},
-      "radar_default_absence_delay": {"name": "Default absence delay"},
-      "radar_zone_1_absence_delay": {"name": "Zone 1 absence delay"},
-      "radar_zone_2_absence_delay": {"name": "Zone 2 absence delay"},
-      "radar_zone_3_absence_delay": {"name": "Zone 3 absence delay"},
-      "radar_zone_4_absence_delay": {"name": "Zone 4 absence delay"}
-      ,
-      "emotion_absence_delay": {"name": "Absence delay"},
-      "emotion_sensitivity": {"name": "Sensitivity level"},
-      "absence_delay": {"name": "Absence delay"}
+      "voltage_output": {
+        "name": "Voltage output"
+      },
+      "valve_opening_setpoint": {
+        "name": "Opening setpoint"
+      },
+      "frequency_setpoint": {
+        "name": "Frequency setpoint"
+      },
+      "maximum_speed": {
+        "name": "Maximum speed"
+      },
+      "minimum_speed": {
+        "name": "Minimum speed"
+      },
+      "radar_sensitivity": {
+        "name": "Sensitivity level"
+      },
+      "radar_trigger_speed": {
+        "name": "Trigger speed level"
+      },
+      "radar_install_mode": {
+        "name": "Installation mode"
+      },
+      "radar_height": {
+        "name": "Installation height"
+      },
+      "radar_install_direction": {
+        "name": "Installation direction"
+      },
+      "radar_z_range_minimum": {
+        "name": "Minimum Z-axis range"
+      },
+      "radar_z_range_maximum": {
+        "name": "Maximum Z-axis range"
+      },
+      "radar_default_absence_delay": {
+        "name": "Default absence delay"
+      },
+      "radar_zone_1_absence_delay": {
+        "name": "Zone 1 absence delay"
+      },
+      "radar_zone_2_absence_delay": {
+        "name": "Zone 2 absence delay"
+      },
+      "radar_zone_3_absence_delay": {
+        "name": "Zone 3 absence delay"
+      },
+      "radar_zone_4_absence_delay": {
+        "name": "Zone 4 absence delay"
+      },
+      "emotion_absence_delay": {
+        "name": "Absence delay"
+      },
+      "emotion_sensitivity": {
+        "name": "Sensitivity level"
+      },
+      "absence_delay": {
+        "name": "Absence delay"
+      },
+      "chiller_temperature_setpoint": {
+        "name": "Chilled water setpoint"
+      }
     },
     "climate": {
-      "air_conditioner": {"name": "Air conditioner"},
-      "water_ac_panel": {"name": "Water-cooled air conditioner"},
-      "eac1_air_conditioner": {"name": "Air conditioner"}
+      "air_conditioner": {
+        "name": "Air conditioner"
+      },
+      "water_ac_panel": {
+        "name": "Water-cooled air conditioner"
+      },
+      "eac1_air_conditioner": {
+        "name": "Air conditioner"
+      }
     },
     "switch": {
-      "switch_1": {"name": "Switch 1"},
-      "switch_2": {"name": "Switch 2"},
-      "switch_3": {"name": "Switch 3"},
-      "switch_4": {"name": "Switch 4"},
-      "switch_5": {"name": "Switch 5"},
-      "switch_6": {"name": "Switch 6"},
-      "switch_7": {"name": "Switch 7"},
-      "all_switches": {"name": "All switches"},
-      "key_lock": {"name": "Key lock"},
-      "panel_backlight": {"name": "Panel backlight"},
-      "modbus_lighting": {"name": "Light"},
-      "breaker": {"name": "Breaker"},
-      "frequency_converter_power": {"name": "Power"},
-      "frequency_converter_enabled": {"name": "Enabled"}
+      "switch_1": {
+        "name": "Switch 1"
+      },
+      "switch_2": {
+        "name": "Switch 2"
+      },
+      "switch_3": {
+        "name": "Switch 3"
+      },
+      "switch_4": {
+        "name": "Switch 4"
+      },
+      "switch_5": {
+        "name": "Switch 5"
+      },
+      "switch_6": {
+        "name": "Switch 6"
+      },
+      "switch_7": {
+        "name": "Switch 7"
+      },
+      "all_switches": {
+        "name": "All switches"
+      },
+      "key_lock": {
+        "name": "Key lock"
+      },
+      "panel_backlight": {
+        "name": "Panel backlight"
+      },
+      "modbus_lighting": {
+        "name": "Light"
+      },
+      "breaker": {
+        "name": "Breaker"
+      },
+      "frequency_converter_power": {
+        "name": "Power"
+      },
+      "frequency_converter_enabled": {
+        "name": "Enabled"
+      },
+      "chiller_power": {
+        "name": "Power"
+      },
+      "chiller_enabled": {
+        "name": "Enabled"
+      }
     },
     "select": {
       "analog_input_1_mode": {
         "name": "Analog input 1 mode",
-        "state": {"current": "Current", "voltage": "Voltage"}
+        "state": {
+          "current": "Current",
+          "voltage": "Voltage"
+        }
       },
       "analog_input_2_mode": {
         "name": "Analog input 2 mode",
-        "state": {"current": "Current", "voltage": "Voltage"}
+        "state": {
+          "current": "Current",
+          "voltage": "Voltage"
+        }
       },
       "analog_input_3_mode": {
         "name": "Analog input 3 mode",
-        "state": {"current": "Current", "voltage": "Voltage"}
+        "state": {
+          "current": "Current",
+          "voltage": "Voltage"
+        }
       },
       "gas_boiler_start_state": {
         "name": "Start/stop",
-        "state": {"start": "Start", "stop": "Stop"}
+        "state": {
+          "start": "Start",
+          "stop": "Stop"
+        }
       },
       "frequency_converter_pump_type": {
         "name": "Pump type",
-        "state": {"unclassified": "Unclassified", "chilled_water": "Chilled-water pump", "cooling_water": "Cooling-water pump"}
+        "state": {
+          "unclassified": "Unclassified",
+          "chilled_water": "Chilled-water pump",
+          "cooling_water": "Cooling-water pump"
+        }
       },
       "frequency_converter_set_state": {
         "name": "Operating mode",
-        "state": {"off": "Off", "manual": "Manual", "automatic": "Automatic"}
+        "state": {
+          "off": "Off",
+          "manual": "Manual",
+          "automatic": "Automatic"
+        }
       },
       "frequency_converter_control_method": {
         "name": "Control method",
-        "state": {"manual": "Manual", "automatic": "Automatic"}
+        "state": {
+          "manual": "Manual",
+          "automatic": "Automatic"
+        }
       }
     },
     "button": {
-      "gas_boiler_start": {"name": "Start"},
-      "gas_boiler_stop": {"name": "Stop"}
+      "gas_boiler_start": {
+        "name": "Start"
+      },
+      "gas_boiler_stop": {
+        "name": "Stop"
+      }
     }
   }
 }

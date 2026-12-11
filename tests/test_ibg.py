@@ -33,6 +33,7 @@ from aiolinknlink import (
     PID_THREE_CHANNEL_LIGHT_SWITCH,
     PID_TWO_CHANNEL_LIGHT_SWITCH,
     PID_WATER_AC_PANEL,
+    PID_WATER_COOLED_CHILLER,
     IbgClient,
     IbgConnectionError,
     IbgDevice,
@@ -1245,6 +1246,220 @@ async def test_electric_valve_set_state_confirms_opening_setpoint() -> None:
 )
 async def test_electric_valve_rejects_unsafe_requests(changes: dict[str, object], message: str) -> None:
     device = IbgSubDevice("00112233445500000215010000000000", PID_ELECTRIC_VALVE_CONTROLLER, "Valve", True)
+    with pytest.raises(IbgProtocolError, match=message):
+        await IbgClient().set_subdevice_state(
+            IbgSession(device=GATEWAY, session_key=SESSION_KEY),
+            device,
+            changes,
+            exchange=_unused_exchange,
+        )
+
+
+def test_water_cooled_chiller_state_normalization_uses_documented_scaling() -> None:
+    assert normalize_subdevice_state(
+        PID_WATER_COOLED_CHILLER,
+        {
+            "pwr": 1,
+            "Whetherenable": 0,
+            "run_status1": 1,
+            "run_status2": 0,
+            "run_status3": 1,
+            "run_status4": 0,
+            "runningstate": 1,
+            "remotestate": 5,
+            "runtime": 120,
+            "errcode": 7,
+            "power": 1500,
+            "dev_model": " chiller-a ",
+            "count": 9,
+            "sf_priority": 3,
+            "elec_id": " meter-1 ",
+            "ec1": 25,
+            "ec2": 0,
+            "ec3": 10000,
+            "ec4": 10,
+            "temperature_set": 75,
+            "address": 12,
+            "outtemp1": 68,
+            "outtemp2": 320,
+            "intemp1": 110,
+            "intemp2": 300,
+            "pinsp": -15,
+            "Exhaust_pressure": 2400,
+            "capacity1": 500,
+            "capacity2": 0,
+            "capacity3": 1000,
+            "capacity4": 250,
+            "differential_pressure": -20,
+            "did1": " cooling ",
+            "did2": " chilled ",
+            "set_watertemp": 74,
+            "maxpressure1": 100,
+            "maxpressure2": 200,
+            "minpressure1": -50,
+            "minpressure2": -10,
+            "pressurestate1": 1,
+            "pressurestate2": 2,
+            "maintenancestatus": 1,
+            "vendor": " vendor ",
+            "saturationtemp1": 55,
+            "saturationtemp2": 450,
+            "operatopening": 800,
+            "group_load": 650,
+            "number": 4,
+            "set_groupload": 700,
+            "differentialpressure": 30,
+            "on_time": 90,
+            "rated_power": 25000,
+            "devicename": " chiller 1 ",
+            "modbusreadresult": 2,
+            "modbuswriteresult": 0,
+        },
+    ) == {
+        "pwr": True,
+        "Whetherenable": False,
+        "run_status1": "running",
+        "run_status2": "stopped",
+        "run_status3": "running",
+        "run_status4": "stopped",
+        "runningstate": "running",
+        "remotestate": "remote",
+        "runtime": 12.0,
+        "errcode": 7,
+        "power": 150.0,
+        "dev_model": "chiller-a",
+        "count": 9,
+        "sf_priority": 3,
+        "elec_id": "meter-1",
+        "ec1": 2.5,
+        "ec2": 0.0,
+        "ec3": 1000.0,
+        "ec4": 1.0,
+        "temperature_set": 7.5,
+        "address": 12,
+        "outtemp1": 6.8,
+        "outtemp2": 32.0,
+        "intemp1": 11.0,
+        "intemp2": 30.0,
+        "pinsp": -1.5,
+        "Exhaust_pressure": 240.0,
+        "capacity1": 50.0,
+        "capacity2": 0.0,
+        "capacity3": 100.0,
+        "capacity4": 25.0,
+        "differential_pressure": -2.0,
+        "did1": "cooling",
+        "did2": "chilled",
+        "set_watertemp": 7.4,
+        "maxpressure1": 10.0,
+        "maxpressure2": 20.0,
+        "minpressure1": -5.0,
+        "minpressure2": -1.0,
+        "pressurestate1": "high",
+        "pressurestate2": "low",
+        "maintenancestatus": "maintenance",
+        "vendor": "vendor",
+        "saturationtemp1": 5.5,
+        "saturationtemp2": 45.0,
+        "operatopening": 80.0,
+        "group_load": 65.0,
+        "number": 4,
+        "set_groupload": 70.0,
+        "differentialpressure": 3.0,
+        "on_time": 90,
+        "rated_power": 2500.0,
+        "devicename": "chiller 1",
+        "modbusreadresult": "partial_success",
+        "modbuswriteresult": "success",
+    }
+
+
+def test_water_cooled_chiller_rejects_invalid_values() -> None:
+    assert (
+        normalize_subdevice_state(
+            PID_WATER_COOLED_CHILLER,
+            {
+                "pwr": 2,
+                "Whetherenable": True,
+                "run_status1": 3,
+                "remotestate": 1,
+                "runtime": -1,
+                "errcode": 65536,
+                "power": False,
+                "ec1": 10001,
+                "temperature_set": 1001,
+                "address": 256,
+                "pinsp": 32768,
+                "capacity1": 1001,
+                "pressurestate1": 4,
+                "maintenancestatus": 2,
+                "number": 101,
+                "on_time": -1,
+                "saturationtemp1": 2001,
+                "dev_model": " ",
+                "modbusreadresult": 3,
+            },
+        )
+        == {"Whetherenable": True}
+    )
+
+
+async def test_water_cooled_chiller_set_state_confirms_documented_writes() -> None:
+    device = IbgSubDevice("00112233445500000815010000000000", PID_WATER_COOLED_CHILLER, "Chiller", True)
+
+    async def exchange(_ip, _port, packet, _timeout, _accept):
+        _header, body = dna.parse_blc_packet(packet)
+        _aes, plain = dna.parse_blc_encrypted_payload(body, SESSION_KEY)
+        frame = gateway.parse_gateway_frame(plain)
+        assert frame.payload == {
+            "did": device.did,
+            "pwr": 1,
+            "Whetherenable": 0,
+            "temperature_set": 75,
+        }
+        return _response_packet(
+            packet,
+            SESSION_KEY,
+            gateway.build_gateway_frame(
+                gateway.CMD_STATUS_RESPONSE,
+                {
+                    "did": device.did,
+                    "pid": PID_WATER_COOLED_CHILLER,
+                    "pwr": 1,
+                    "Whetherenable": 0,
+                    "temperature_set": 75,
+                    "set_watertemp": 74,
+                },
+            ),
+        )
+
+    state = await IbgClient().set_subdevice_state(
+        IbgSession(device=GATEWAY, session_key=SESSION_KEY),
+        device,
+        {"pwr": True, "Whetherenable": False, "temperature_set": 7.5},
+        exchange=exchange,
+    )
+
+    assert state.values["pwr"] is True
+    assert state.values["Whetherenable"] is False
+    assert state.values["temperature_set"] == 7.5
+    assert state.values["set_watertemp"] == 7.4
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("changes", "message"),
+    [
+        ({"temperature_set": 100.1}, "0 and 100"),
+        ({"temperature_set": 7.55}, "0.1"),
+        ({"pwr": 1}, "boolean"),
+        ({"set_watertemp": 7.5}, "unsupported writable"),
+        ({"runningstate": 1}, "unsupported writable"),
+        ({"group_load": 50}, "unsupported writable"),
+    ],
+)
+async def test_water_cooled_chiller_rejects_unsafe_requests(changes: dict[str, object], message: str) -> None:
+    device = IbgSubDevice("00112233445500000815010000000000", PID_WATER_COOLED_CHILLER, "Chiller", True)
     with pytest.raises(IbgProtocolError, match=message):
         await IbgClient().set_subdevice_state(
             IbgSession(device=GATEWAY, session_key=SESSION_KEY),

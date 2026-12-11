@@ -5,18 +5,27 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from homeassistant.components.number import NumberEntity, NumberEntityDescription, NumberMode
-from homeassistant.const import PERCENTAGE, UnitOfElectricPotential, UnitOfFrequency, UnitOfLength, UnitOfTime
+from homeassistant.const import (
+    PERCENTAGE,
+    UnitOfElectricPotential,
+    UnitOfFrequency,
+    UnitOfLength,
+    UnitOfTemperature,
+    UnitOfTime,
+)
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity import EntityCategory
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from aiolinknlink import (
+    CHILLER_TEMPERATURE_SETPOINT_FIELD,
     DTU_VOLTAGE_OUTPUT_FIELD,
     PID_DTU,
     PID_ELECTRIC_VALVE_CONTROLLER,
     PID_EMOTION,
     PID_MODBUS_FREQUENCY_CONVERTER,
     PID_MODBUS_VALVE,
+    PID_WATER_COOLED_CHILLER,
     TYPE_EMOTION,
     TYPE_EMOTION_WIRE,
     VALVE_OPENING_SETPOINT_FIELD,
@@ -246,6 +255,11 @@ async def async_setup_entry(
         for device in coordinator.data.subdevices
         if device.pid in {PID_MODBUS_VALVE, PID_ELECTRIC_VALVE_CONTROLLER}
     )
+    entities.extend(
+        IbgChillerTemperatureSetpoint(coordinator, device.did)
+        for device in coordinator.data.subdevices
+        if device.pid == PID_WATER_COOLED_CHILLER
+    )
     async_add_entities(entities)
 
 
@@ -311,6 +325,32 @@ class IbgValveOpeningSetpoint(IbgCoordinatorEntity, NumberEntity):
 
     async def async_set_native_value(self, value: float) -> None:
         """Set the opening and wait for the valve to confirm it."""
+        await self.coordinator.async_set_subdevice_state(self.did, {self.key: value})
+
+
+class IbgChillerTemperatureSetpoint(IbgCoordinatorEntity, NumberEntity):
+    """Confirmed 0-100 °C chilled-water outlet setpoint."""
+
+    _attr_name = "Chilled water setpoint"
+    _attr_translation_key = "chiller_temperature_setpoint"
+    _attr_native_min_value = 0
+    _attr_native_max_value = 100
+    _attr_native_step = 0.1
+    _attr_native_unit_of_measurement = UnitOfTemperature.CELSIUS
+    _attr_mode = NumberMode.BOX
+    _attr_icon = "mdi:thermometer"
+
+    def __init__(self, coordinator, did: str) -> None:
+        super().__init__(coordinator, did, CHILLER_TEMPERATURE_SETPOINT_FIELD)
+
+    @property
+    def native_value(self) -> float | None:
+        """Return the confirmed chilled-water setpoint."""
+        value = self._value()
+        return float(value) if isinstance(value, (int, float)) and not isinstance(value, bool) else None
+
+    async def async_set_native_value(self, value: float) -> None:
+        """Set the outlet temperature and wait for the chiller to confirm it."""
         await self.coordinator.async_set_subdevice_state(self.did, {self.key: value})
 
 

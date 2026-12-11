@@ -10,6 +10,8 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from aiolinknlink import (
+    CHILLER_ENABLED_FIELD,
+    CHILLER_POWER_FIELD,
     EAC1_KEY_LOCK_FIELD,
     FREQUENCY_CONVERTER_ENABLED_FIELD,
     FREQUENCY_CONVERTER_POWER_FIELD,
@@ -26,6 +28,7 @@ from aiolinknlink import (
     PID_SMART_BREAKER,
     PID_THREE_CHANNEL_LIGHT_SWITCH,
     PID_TWO_CHANNEL_LIGHT_SWITCH,
+    PID_WATER_COOLED_CHILLER,
     SINGLE_CHANNEL_LIGHT_BACKLIGHT_FIELD,
     SINGLE_CHANNEL_LIGHT_POWER_FIELD,
     THREE_CHANNEL_LIGHT_BACKLIGHT_FIELD,
@@ -131,6 +134,21 @@ FREQUENCY_CONVERTER_SWITCHES = (
         icon="mdi:check-circle-outline",
     ),
 )
+WATER_COOLED_CHILLER_SWITCHES = (
+    SwitchEntityDescription(
+        key=CHILLER_POWER_FIELD,
+        name="Power",
+        translation_key="chiller_power",
+        icon="mdi:snowflake",
+    ),
+    SwitchEntityDescription(
+        key=CHILLER_ENABLED_FIELD,
+        name="Enabled",
+        translation_key="chiller_enabled",
+        entity_category=EntityCategory.CONFIG,
+        icon="mdi:check-circle-outline",
+    ),
+)
 EAC1_SWITCHES = (
     SwitchEntityDescription(
         key=EAC1_KEY_LOCK_FIELD,
@@ -145,6 +163,7 @@ SWITCHES_BY_PID = {
     PID_DTU: DTU_SWITCHES,
     PID_EAC1_PANEL: EAC1_SWITCHES,
     PID_MODBUS_FREQUENCY_CONVERTER: FREQUENCY_CONVERTER_SWITCHES,
+    PID_WATER_COOLED_CHILLER: WATER_COOLED_CHILLER_SWITCHES,
     PID_SINGLE_CHANNEL_LIGHT_SWITCH: SINGLE_CHANNEL_LIGHT_SWITCHES,
     PID_TWO_CHANNEL_LIGHT_SWITCH: TWO_CHANNEL_LIGHT_SWITCHES,
     PID_THREE_CHANNEL_LIGHT_SWITCH: THREE_CHANNEL_LIGHT_SWITCHES,

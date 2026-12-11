@@ -29,6 +29,7 @@ PID_MODBUS_OCCUPANCY = "0000000000000000000000009d170100"
 PID_MODBUS_PRESSURE = "000000000000000000000000bd150100"
 PID_MODBUS_LIGHTING = "00000000000000000000000094150100"
 PID_ELECTRIC_VALVE_CONTROLLER = "00000000000000000000000002150100"
+PID_WATER_COOLED_CHILLER = "00000000000000000000000008150100"
 PID_MODBUS_WATER_METER = "00000000000000000000000034150100"
 PID_MODBUS_ELECTRICITY_METER = "000000000000000000000000ed140100"
 PID_DLT645_ELECTRICITY_METER = "000000000000000000000000d10f0100"
@@ -58,6 +59,7 @@ SUPPORTED_SUBDEVICE_PIDS = frozenset(
         PID_MODBUS_PRESSURE,
         PID_MODBUS_LIGHTING,
         PID_ELECTRIC_VALVE_CONTROLLER,
+        PID_WATER_COOLED_CHILLER,
         PID_MODBUS_WATER_METER,
         PID_MODBUS_ELECTRICITY_METER,
         PID_DLT645_ELECTRICITY_METER,
@@ -206,6 +208,18 @@ ELECTRIC_VALVE_FEEDBACK_TYPES = {0: "voltage", 1: "time"}
 ELECTRIC_VALVE_LOCK_STATES = {1: "locked", 2: "unlocked"}
 ELECTRIC_VALVE_CALIBRATION_STATES = {0: "idle", 1: "calibrating", 2: "success", 3: "failure"}
 ELECTRIC_VALVE_WRITABLE_FIELDS = frozenset({VALVE_OPENING_SETPOINT_FIELD})
+CHILLER_POWER_FIELD = "pwr"
+CHILLER_ENABLED_FIELD = "Whetherenable"
+CHILLER_TEMPERATURE_SETPOINT_FIELD = "temperature_set"
+CHILLER_SWITCH_FIELDS = frozenset({CHILLER_POWER_FIELD, CHILLER_ENABLED_FIELD})
+CHILLER_WRITABLE_FIELDS = CHILLER_SWITCH_FIELDS | {CHILLER_TEMPERATURE_SETPOINT_FIELD}
+CHILLER_COMPRESSOR_RUN_FIELDS = tuple(f"run_status{index}" for index in range(1, 5))
+CHILLER_COMPRESSOR_CURRENT_FIELDS = tuple(f"ec{index}" for index in range(1, 5))
+CHILLER_COMPRESSOR_CAPACITY_FIELDS = tuple(f"capacity{index}" for index in range(1, 5))
+CHILLER_REMOTE_STATES = {0: "local", 5: "remote"}
+CHILLER_PRESSURE_STATES = {0: "normal", 1: "high", 2: "low"}
+CHILLER_MAINTENANCE_STATES = {0: "normal", 1: "maintenance"}
+CHILLER_RUN_STATES = {0: "stopped", 1: "running"}
 MODBUS_RESULT_STATES = {0: "success", 1: "failure", 2: "partial_success"}
 OCCUPANCY_FIELD = "humanDetected"
 DEFAULT_TIMEOUT = 5.0
@@ -459,6 +473,7 @@ class IbgClient:
             PID_MODBUS_VALVE,
             PID_MODBUS_LIGHTING,
             PID_ELECTRIC_VALVE_CONTROLLER,
+            PID_WATER_COOLED_CHILLER,
         }:
             raise IbgProtocolError(f"unsupported writable iBG subdevice PID: {device.pid}")
         if not device.online:
@@ -495,6 +510,8 @@ class IbgClient:
             writable_fields = MODBUS_LIGHTING_WRITABLE_FIELDS
         elif pid == PID_ELECTRIC_VALVE_CONTROLLER:
             writable_fields = ELECTRIC_VALVE_WRITABLE_FIELDS
+        elif pid == PID_WATER_COOLED_CHILLER:
+            writable_fields = CHILLER_WRITABLE_FIELDS
         else:
             writable_fields = EAC1_WRITABLE_FIELDS
         invalid_fields = set(changes) - writable_fields
@@ -515,6 +532,7 @@ class IbgClient:
                 or key in {MODBUS_AC_POWER_FIELD, WATER_AC_PANEL_POWER_FIELD, EAC1_POWER_FIELD}
                 or key == EAC1_KEY_LOCK_FIELD
                 or key in FREQUENCY_CONVERTER_SWITCH_FIELDS
+                or key in CHILLER_SWITCH_FIELDS
             ):
                 if not isinstance(value, bool):
                     raise IbgProtocolError("iBG subdevice power values must be boolean")
@@ -594,6 +612,17 @@ class IbgClient:
                     raise IbgProtocolError("valve opening setpoint must be a whole number from 0 to 100 percent")
                 request_values[key] = int(number)
                 expected_values[key] = int(number)
+                continue
+            if key == CHILLER_TEMPERATURE_SETPOINT_FIELD:
+                number = _number(value)
+                if number is None or not 0 <= number <= 100:
+                    raise IbgProtocolError("chiller temperature setpoint must be between 0 and 100 °C")
+                scaled = number * 10
+                raw = round(scaled)
+                if not math.isclose(scaled, raw, abs_tol=1e-9):
+                    raise IbgProtocolError("chiller temperature setpoint must use 0.1 °C steps")
+                request_values[key] = raw
+                expected_values[key] = raw / 10
                 continue
             if key in DTU_ANALOG_MODE_FIELDS:
                 if not isinstance(value, int) or isinstance(value, bool) or value not in {0, 1}:
@@ -731,6 +760,8 @@ def normalize_subdevice_state(pid: str, payload: dict[str, Any]) -> dict[str, An
         return _normalize_modbus_lighting_state(payload)
     if pid.lower() == PID_ELECTRIC_VALVE_CONTROLLER:
         return _normalize_electric_valve_state(payload)
+    if pid.lower() == PID_WATER_COOLED_CHILLER:
+        return _normalize_water_cooled_chiller_state(payload)
     if pid.lower() == PID_MODBUS_WATER_METER:
         return _normalize_modbus_water_meter_state(payload)
     if pid.lower() == PID_MODBUS_ELECTRICITY_METER:
@@ -1231,6 +1262,91 @@ def _normalize_electric_valve_state(payload: dict[str, Any]) -> dict[str, int | 
     address = payload.get("address")
     if isinstance(address, int) and not isinstance(address, bool) and 0 <= address <= 255:
         values["address"] = address
+    _normalize_modbus_diagnostics(payload, values)
+    return values
+
+
+
+def _normalize_water_cooled_chiller_state(payload: dict[str, Any]) -> dict[str, int | float | bool | str]:
+    """Normalize the documented Modbus water-cooled chiller profile."""
+    values: dict[str, int | float | bool | str] = {}
+    for key in CHILLER_SWITCH_FIELDS:
+        raw = payload.get(key)
+        if isinstance(raw, bool):
+            values[key] = raw
+        elif isinstance(raw, int) and not isinstance(raw, bool) and raw in {0, 1}:
+            values[key] = bool(raw)
+
+    for key in CHILLER_COMPRESSOR_RUN_FIELDS:
+        raw = payload.get(key)
+        if isinstance(raw, int) and not isinstance(raw, bool) and raw in CHILLER_RUN_STATES:
+            values[key] = CHILLER_RUN_STATES[raw]
+    running = payload.get("runningstate")
+    if isinstance(running, int) and not isinstance(running, bool) and running in CHILLER_RUN_STATES:
+        values["runningstate"] = CHILLER_RUN_STATES[running]
+
+    remote = payload.get("remotestate")
+    if isinstance(remote, int) and not isinstance(remote, bool) and remote in CHILLER_REMOTE_STATES:
+        values["remotestate"] = CHILLER_REMOTE_STATES[remote]
+    for key in ("pressurestate1", "pressurestate2"):
+        raw = payload.get(key)
+        if isinstance(raw, int) and not isinstance(raw, bool) and raw in CHILLER_PRESSURE_STATES:
+            values[key] = CHILLER_PRESSURE_STATES[raw]
+    maintenance = payload.get("maintenancestatus")
+    if isinstance(maintenance, int) and not isinstance(maintenance, bool) and maintenance in CHILLER_MAINTENANCE_STATES:
+        values["maintenancestatus"] = CHILLER_MAINTENANCE_STATES[maintenance]
+
+    scaled_fields = {
+        "runtime": (0, 4_294_967_295, 10),
+        "power": (0, 4_294_967_295, 10),
+        **{key: (0, 10_000, 10) for key in CHILLER_COMPRESSOR_CURRENT_FIELDS},
+        CHILLER_TEMPERATURE_SETPOINT_FIELD: (0, 1_000, 10),
+        "outtemp1": (0, 1_000, 10),
+        "outtemp2": (0, 1_000, 10),
+        "intemp1": (0, 1_000, 10),
+        "intemp2": (0, 1_000, 10),
+        "pinsp": (-32_768, 32_767, 10),
+        "Exhaust_pressure": (-32_768, 32_767, 10),
+        **{key: (0, 1_000, 10) for key in CHILLER_COMPRESSOR_CAPACITY_FIELDS},
+        "differential_pressure": (-32_768, 32_767, 10),
+        "set_watertemp": (0, 1_000, 10),
+        "maxpressure1": (-32_768, 32_767, 10),
+        "maxpressure2": (-32_768, 32_767, 10),
+        "minpressure1": (-32_768, 32_767, 10),
+        "minpressure2": (-32_768, 32_767, 10),
+        "saturationtemp1": (0, 2_000, 10),
+        "saturationtemp2": (0, 2_000, 10),
+        "operatopening": (0, 1_000, 10),
+        "group_load": (0, 1_000, 10),
+        "set_groupload": (0, 1_000, 10),
+        "differentialpressure": (-32_768, 32_767, 10),
+        "rated_power": (0, 4_294_967_295, 10),
+    }
+    for key, (minimum, maximum, divisor) in scaled_fields.items():
+        raw = _number(payload.get(key))
+        if raw is not None and minimum <= raw <= maximum:
+            values[key] = raw / divisor
+
+    integers = {
+        "errcode": (0, 65_535),
+        "count": (0, 65_535),
+        "sf_priority": (0, 999),
+        "address": (0, 255),
+        "number": (0, 100),
+        "on_time": (0, 4_294_967_295),
+    }
+    for key, (minimum, maximum) in integers.items():
+        raw = payload.get(key)
+        if isinstance(raw, int) and not isinstance(raw, bool) and minimum <= raw <= maximum:
+            values[key] = raw
+
+    for key in ("dev_model", "elec_id", "did1", "did2", "vendor"):
+        raw = payload.get(key)
+        if isinstance(raw, str):
+            text = raw.strip()
+            if text and len(text) <= 1_024:
+                values[key] = text
+
     _normalize_modbus_diagnostics(payload, values)
     return values
 

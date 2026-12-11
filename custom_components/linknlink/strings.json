@@ -11,7 +11,7 @@
       },
       "zha_quirk": {
         "title": "Zigbee eMotion Air quirk setup",
-        "description": "This will automatically add the eMotion Air ZHA quirk path to your configuration.yaml. No physical device is required \u2014 just click Submit. After this, restart Home Assistant once more for ZHA to pick up the quirk."
+        "description": "This will automatically add the eMotion Air ZHA quirk path to your configuration.yaml. No physical device is required — just click Submit. After this, restart Home Assistant once more for ZHA to pick up the quirk."
       }
     },
     "error": {
@@ -381,9 +381,6 @@
       "voltage": {
         "name": "Voltage"
       },
-      "frequency": {
-        "name": "Frequency"
-      },
       "current": {
         "name": "Current"
       },
@@ -401,6 +398,169 @@
       },
       "electricity_meter_id": {
         "name": "Electricity meter"
+      },
+      "chiller_compressor_1": {
+        "name": "Compressor 1",
+        "state": {
+          "stopped": "Stopped",
+          "running": "Running"
+        }
+      },
+      "chiller_compressor_2": {
+        "name": "Compressor 2",
+        "state": {
+          "stopped": "Stopped",
+          "running": "Running"
+        }
+      },
+      "chiller_compressor_3": {
+        "name": "Compressor 3",
+        "state": {
+          "stopped": "Stopped",
+          "running": "Running"
+        }
+      },
+      "chiller_compressor_4": {
+        "name": "Compressor 4",
+        "state": {
+          "stopped": "Stopped",
+          "running": "Running"
+        }
+      },
+      "chiller_remote_state": {
+        "name": "Remote state",
+        "state": {
+          "local": "Local",
+          "remote": "Remote"
+        }
+      },
+      "chiller_device_model": {
+        "name": "Device model"
+      },
+      "chiller_start_count": {
+        "name": "Start count"
+      },
+      "chiller_priority": {
+        "name": "Priority"
+      },
+      "chiller_compressor_1_current": {
+        "name": "Compressor 1 current"
+      },
+      "chiller_compressor_2_current": {
+        "name": "Compressor 2 current"
+      },
+      "chiller_compressor_3_current": {
+        "name": "Compressor 3 current"
+      },
+      "chiller_compressor_4_current": {
+        "name": "Compressor 4 current"
+      },
+      "chiller_evaporator_outlet_temperature": {
+        "name": "Evaporator outlet temperature"
+      },
+      "chiller_condenser_outlet_temperature": {
+        "name": "Condenser outlet temperature"
+      },
+      "chiller_evaporator_inlet_temperature": {
+        "name": "Evaporator inlet temperature"
+      },
+      "chiller_condenser_inlet_temperature": {
+        "name": "Condenser inlet temperature"
+      },
+      "chiller_suction_pressure": {
+        "name": "Suction pressure"
+      },
+      "chiller_discharge_pressure": {
+        "name": "Discharge pressure"
+      },
+      "chiller_compressor_1_capacity": {
+        "name": "Compressor 1 capacity"
+      },
+      "chiller_compressor_2_capacity": {
+        "name": "Compressor 2 capacity"
+      },
+      "chiller_compressor_3_capacity": {
+        "name": "Compressor 3 capacity"
+      },
+      "chiller_compressor_4_capacity": {
+        "name": "Compressor 4 capacity"
+      },
+      "chiller_pressure_difference": {
+        "name": "Suction-discharge pressure difference"
+      },
+      "chiller_cooling_valve": {
+        "name": "Cooling valve"
+      },
+      "chiller_chilled_water_valve": {
+        "name": "Chilled-water valve"
+      },
+      "chiller_setpoint_feedback": {
+        "name": "Setpoint feedback"
+      },
+      "chiller_suction_pressure_upper": {
+        "name": "Suction pressure upper limit"
+      },
+      "chiller_discharge_pressure_upper": {
+        "name": "Discharge pressure upper limit"
+      },
+      "chiller_suction_pressure_lower": {
+        "name": "Suction pressure lower limit"
+      },
+      "chiller_discharge_pressure_lower": {
+        "name": "Discharge pressure lower limit"
+      },
+      "chiller_suction_pressure_state": {
+        "name": "Suction pressure state",
+        "state": {
+          "normal": "Normal",
+          "high": "High",
+          "low": "Low"
+        }
+      },
+      "chiller_discharge_pressure_state": {
+        "name": "Discharge pressure state",
+        "state": {
+          "normal": "Normal",
+          "high": "High",
+          "low": "Low"
+        }
+      },
+      "chiller_maintenance": {
+        "name": "Maintenance",
+        "state": {
+          "normal": "Normal",
+          "maintenance": "Maintenance"
+        }
+      },
+      "chiller_vendor": {
+        "name": "Vendor"
+      },
+      "chiller_evaporator_saturation_temperature": {
+        "name": "Evaporator saturation temperature"
+      },
+      "chiller_condenser_saturation_temperature": {
+        "name": "Condenser saturation temperature"
+      },
+      "chiller_guide_vane_opening": {
+        "name": "Guide-vane opening"
+      },
+      "chiller_load": {
+        "name": "Load"
+      },
+      "chiller_compressor_count": {
+        "name": "Compressor count"
+      },
+      "chiller_load_setpoint": {
+        "name": "Load setpoint"
+      },
+      "chiller_oil_pressure_difference": {
+        "name": "Oil pressure difference"
+      },
+      "chiller_startup_time": {
+        "name": "Startup time"
+      },
+      "chiller_rated_power": {
+        "name": "Rated power"
       }
     },
     "binary_sensor": {
@@ -557,6 +717,9 @@
       },
       "absence_delay": {
         "name": "Absence delay"
+      },
+      "chiller_temperature_setpoint": {
+        "name": "Chilled water setpoint"
       }
     },
     "climate": {
@@ -612,20 +775,35 @@
       },
       "frequency_converter_enabled": {
         "name": "Enabled"
+      },
+      "chiller_power": {
+        "name": "Power"
+      },
+      "chiller_enabled": {
+        "name": "Enabled"
       }
     },
     "select": {
       "analog_input_1_mode": {
         "name": "Analog input 1 mode",
-        "state": {"current": "Current", "voltage": "Voltage"}
+        "state": {
+          "current": "Current",
+          "voltage": "Voltage"
+        }
       },
       "analog_input_2_mode": {
         "name": "Analog input 2 mode",
-        "state": {"current": "Current", "voltage": "Voltage"}
+        "state": {
+          "current": "Current",
+          "voltage": "Voltage"
+        }
       },
       "analog_input_3_mode": {
         "name": "Analog input 3 mode",
-        "state": {"current": "Current", "voltage": "Voltage"}
+        "state": {
+          "current": "Current",
+          "voltage": "Voltage"
+        }
       },
       "gas_boiler_start_state": {
         "name": "Start/stop",

@@ -50,6 +50,7 @@ from aiolinknlink import (  # noqa: E402
     PID_THREE_CHANNEL_LIGHT_SWITCH,
     PID_TWO_CHANNEL_LIGHT_SWITCH,
     PID_WATER_AC_PANEL,
+    PID_WATER_COOLED_CHILLER,
     IbgConnectionError,
     IbgDevice,
     IbgProtocolError,
@@ -88,6 +89,7 @@ from custom_components.linknlink.event import (  # noqa: E402
 )
 from custom_components.linknlink.number import (  # noqa: E402
     FREQUENCY_CONVERTER_NUMBERS,
+    IbgChillerTemperatureSetpoint,
     IbgDtuVoltageOutput,
     IbgFrequencyConverterNumber,
     IbgValveOpeningSetpoint,
@@ -122,6 +124,7 @@ from custom_components.linknlink.sensor import (  # noqa: E402
     SMART_BREAKER_SENSORS,
     SR3_SENSORS,
     VALVE_SENSORS,
+    WATER_COOLED_CHILLER_SENSORS,
     IbgDtuAnalogInputSensor,
     IbgSensor,
 )
@@ -137,6 +140,7 @@ from custom_components.linknlink.switch import (  # noqa: E402
     SWITCHES_BY_PID,
     THREE_CHANNEL_LIGHT_SWITCHES,
     TWO_CHANNEL_LIGHT_SWITCHES,
+    WATER_COOLED_CHILLER_SWITCHES,
     IbgPowerSwitch,
 )
 
@@ -907,6 +911,30 @@ async def test_valve_opening_setpoint_sends_documented_command() -> None:
     coordinator.async_set_subdevice_state.assert_awaited_once_with(device.did, {"opening_degreeset": 55})
 
 
+@pytest.mark.asyncio
+async def test_water_cooled_chiller_entities_send_documented_commands() -> None:
+    device = IbgSubDevice("00112233445500000815010000000000", PID_WATER_COOLED_CHILLER, "Chiller", True)
+    coordinator = object.__new__(IbgDataUpdateCoordinator)
+    coordinator.data = IbgCoordinatorData(
+        (device,),
+        {device.did: {"pwr": False, "Whetherenable": True, "temperature_set": 7.0}},
+    )
+    coordinator.async_set_subdevice_state = AsyncMock()
+
+    power = IbgPowerSwitch(coordinator, device.did, WATER_COOLED_CHILLER_SWITCHES[0])
+    enabled = IbgPowerSwitch(coordinator, device.did, WATER_COOLED_CHILLER_SWITCHES[1])
+    await power.async_turn_on()
+    coordinator.async_set_subdevice_state.assert_awaited_once_with(device.did, {"pwr": True})
+    coordinator.async_set_subdevice_state.reset_mock()
+    await enabled.async_turn_off()
+    coordinator.async_set_subdevice_state.assert_awaited_once_with(device.did, {"Whetherenable": False})
+
+    setpoint = IbgChillerTemperatureSetpoint(coordinator, device.did)
+    coordinator.async_set_subdevice_state.reset_mock()
+    await setpoint.async_set_native_value(7.5)
+    coordinator.async_set_subdevice_state.assert_awaited_once_with(device.did, {"temperature_set": 7.5})
+
+
 def test_entity_catalogs_are_pid_specific() -> None:
     assert len(BOX7_SWITCHES) == 7
     assert len(BOX7_SENSORS) == 12
@@ -1004,6 +1032,26 @@ def test_modbus_occupancy_and_pressure_catalogs() -> None:
     ]
     assert ELECTRIC_VALVE_SENSORS[8].device_class == SensorDeviceClass.VOLTAGE
     assert ELECTRIC_VALVE_SENSORS[7].native_unit_of_measurement == "ms"
+    assert SENSORS_BY_PID[PID_WATER_COOLED_CHILLER] == WATER_COOLED_CHILLER_SENSORS
+    assert SWITCHES_BY_PID[PID_WATER_COOLED_CHILLER] == WATER_COOLED_CHILLER_SWITCHES
+    chiller_keys = [description.key for description in WATER_COOLED_CHILLER_SENSORS]
+    assert chiller_keys[:6] == [
+        "run_status1",
+        "run_status2",
+        "run_status3",
+        "run_status4",
+        "runningstate",
+        "remotestate",
+    ]
+    assert chiller_keys[-5:] == ["rated_power", "address", "devicename", "modbusreadresult", "modbuswriteresult"]
+    assert len(chiller_keys) == 52
+    assert [description.key for description in WATER_COOLED_CHILLER_SWITCHES] == ["pwr", "Whetherenable"]
+    chiller_by_key = {description.key: description for description in WATER_COOLED_CHILLER_SENSORS}
+    assert chiller_by_key["power"].device_class == SensorDeviceClass.POWER
+    assert chiller_by_key["outtemp1"].native_unit_of_measurement == "°C"
+    assert chiller_by_key["pinsp"].native_unit_of_measurement == "kPa"
+    assert chiller_by_key["set_watertemp"].entity_category is not None
+    assert "temperature_set" not in chiller_keys
     assert len(VALVE_SENSORS) == 5
     assert [description.key for description in VALVE_SENSORS] == [
         "opening_degree",
@@ -1142,6 +1190,12 @@ def test_entity_translations_cover_parameter_derived_names() -> None:
             description.translation_key in binary_sensor_names for description in MODBUS_OCCUPANCY_BINARY_SENSORS
         )
         assert all(description.translation_key in sensor_names for description in MODBUS_PRESSURE_SENSORS)
+        assert all(description.translation_key in sensor_names for description in WATER_COOLED_CHILLER_SENSORS)
+        assert all(description.translation_key in switch_names for description in WATER_COOLED_CHILLER_SWITCHES)
+        assert "chiller_temperature_setpoint" in number_names
+        assert set(sensor_names["chiller_remote_state"]["state"]) == {"local", "remote"}
+        assert set(sensor_names["chiller_suction_pressure_state"]["state"]) == {"normal", "high", "low"}
+        assert set(sensor_names["chiller_maintenance"]["state"]) == {"normal", "maintenance"}
         assert all(description.translation_key in switch_names for description in MODBUS_LIGHTING_SWITCHES)
         assert all(description.translation_key in sensor_names for description in MODBUS_LIGHTING_SENSORS)
         assert "valve_opening_setpoint" in number_names

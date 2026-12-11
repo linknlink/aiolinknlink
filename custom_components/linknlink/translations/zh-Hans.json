@@ -4,7 +4,10 @@
       "user": {
         "title": "连接 LinknLink 设备",
         "description": "请输入受支持的 LinknLink、iBG、eHome、eTHS、eHub 或 eMotion 设备的局域网 IP 地址。",
-        "data": {"host": "主机地址", "local_key": "本地密钥（可选）"}
+        "data": {
+          "host": "主机地址",
+          "local_key": "本地密钥（可选）"
+        }
       }
     },
     "error": {
@@ -12,169 +15,592 @@
       "unknown": "发生未知错误",
       "invalid_local_key": "本地密钥必须是32位十六进制字符"
     },
-    "abort": {"already_configured": "此 LinknLink 设备已经配置"}
+    "abort": {
+      "already_configured": "此 LinknLink 设备已经配置"
+    }
   },
   "entity": {
     "sensor": {
-      "valve_opening": {"name": "开合度"},
+      "valve_opening": {
+        "name": "开合度"
+      },
       "electric_valve_state": {
         "name": "阀门状态",
-        "state": {"closed": "关", "open": "开", "partially_open": "部分开"}
+        "state": {
+          "closed": "关",
+          "open": "开",
+          "partially_open": "部分开"
+        }
       },
       "electric_valve_motor": {
         "name": "电机状态",
-        "state": {"stopped": "停止", "rotating": "转动"}
+        "state": {
+          "stopped": "停止",
+          "rotating": "转动"
+        }
       },
       "electric_valve_feedback": {
         "name": "反馈类型",
-        "state": {"voltage": "电压反馈", "time": "时间反馈"}
+        "state": {
+          "voltage": "电压反馈",
+          "time": "时间反馈"
+        }
       },
       "electric_valve_lock": {
         "name": "锁定",
-        "state": {"locked": "锁定", "unlocked": "解锁"}
+        "state": {
+          "locked": "锁定",
+          "unlocked": "解锁"
+        }
       },
-      "electric_valve_lower_voltage": {"name": "电压下限"},
-      "electric_valve_upper_voltage": {"name": "电压上限"},
-      "electric_valve_travel_time": {"name": "行程时间"},
+      "electric_valve_lower_voltage": {
+        "name": "电压下限"
+      },
+      "electric_valve_upper_voltage": {
+        "name": "电压上限"
+      },
+      "electric_valve_travel_time": {
+        "name": "行程时间"
+      },
       "electric_valve_calibration": {
         "name": "校准",
-        "state": {"idle": "不动作", "calibrating": "校准", "success": "校准成功", "failure": "校准失败"}
+        "state": {
+          "idle": "不动作",
+          "calibrating": "校准",
+          "success": "校准成功",
+          "failure": "校准失败"
+        }
       },
-      "electric_valve_upper_opening": {"name": "开合度上限"},
-      "electric_valve_lower_opening": {"name": "开合度下限"},
-      "pressure_measurement": {"name": "压力"},
-      "temperature": {"name": "温度"},
-      "humidity": {"name": "湿度"},
-      "illuminance": {"name": "照度"},
-      "battery": {"name": "电量"},
-      "power": {"name": "当前功率"},
-      "total_energy": {"name": "累计电量"},
-      "temperature_1": {"name": "温度1"},
-      "temperature_2": {"name": "温度2"},
-      "temperature_3": {"name": "温度3"},
-      "temperature_4": {"name": "温度4"},
-      "phase_a_voltage": {"name": "A相电压"},
-      "phase_b_voltage": {"name": "B相电压"},
-      "phase_c_voltage": {"name": "C相电压"},
-      "phase_a_current": {"name": "A相电流"},
-      "phase_b_current": {"name": "B相电流"},
-      "phase_c_current": {"name": "C相电流"},
-      "analog_input_1": {"name": "模拟量输入1"},
-      "analog_input_2": {"name": "模拟量输入2"},
-      "analog_input_3": {"name": "模拟量输入3"},
-      "fault_code": {"name": "故障码"},
-      "carbon_dioxide": {"name": "二氧化碳浓度"},
-      "pm1": {"name": "PM1"},
-      "pm25": {"name": "PM2.5"},
-      "pm10": {"name": "PM10"},
-      "formaldehyde": {"name": "甲醛"},
-      "volatile_organic_compounds": {"name": "VOC"},
-      "carbon_monoxide": {"name": "一氧化碳"},
-      "total_water": {"name": "累计用水量"},
-      "water_flow_rate": {"name": "瞬时流量"},
-      "combined_active_energy": {"name": "组合有功电能"},
-      "forward_active_energy": {"name": "正向有功电能"},
-      "reverse_active_energy": {"name": "反向有功电能"},
-      "line_ab_voltage": {"name": "AB线电压"},
-      "line_bc_voltage": {"name": "BC线电压"},
-      "line_ac_voltage": {"name": "AC线电压"},
-      "total_active_power": {"name": "合相有功功率"},
-      "phase_a_active_power": {"name": "A相有功功率"},
-      "phase_b_active_power": {"name": "B相有功功率"},
-      "phase_c_active_power": {"name": "C相有功功率"},
-      "combined_power_factor": {"name": "合相功率因数"},
-      "phase_a_power_factor": {"name": "A相功率因数"},
-      "phase_b_power_factor": {"name": "B相功率因数"},
-      "phase_c_power_factor": {"name": "C相功率因数"},
-      "phase_a_harmonic_current": {"name": "A相谐波电流"},
-      "phase_b_harmonic_current": {"name": "B相谐波电流"},
-      "phase_c_harmonic_current": {"name": "C相谐波电流"},
-      "frequency": {"name": "频率"},
-      "phase_a_reactive_power": {"name": "A相无功功率"},
-      "phase_b_reactive_power": {"name": "B相无功功率"},
-      "phase_c_reactive_power": {"name": "C相无功功率"},
-      "total_reactive_power": {"name": "合相无功功率"},
-      "reported_device_name": {"name": "设备上报名称"},
-      "electrical_parameters": {"name": "电参量配置"},
-      "modbus_address": {"name": "Modbus地址"},
-      "dlt645_address": {"name": "DLT645地址"},
-      "transformer_ratio": {"name": "互感器变比"},
+      "electric_valve_upper_opening": {
+        "name": "开合度上限"
+      },
+      "electric_valve_lower_opening": {
+        "name": "开合度下限"
+      },
+      "pressure_measurement": {
+        "name": "压力"
+      },
+      "temperature": {
+        "name": "温度"
+      },
+      "humidity": {
+        "name": "湿度"
+      },
+      "illuminance": {
+        "name": "照度"
+      },
+      "battery": {
+        "name": "电量"
+      },
+      "power": {
+        "name": "当前功率"
+      },
+      "total_energy": {
+        "name": "累计电量"
+      },
+      "temperature_1": {
+        "name": "温度1"
+      },
+      "temperature_2": {
+        "name": "温度2"
+      },
+      "temperature_3": {
+        "name": "温度3"
+      },
+      "temperature_4": {
+        "name": "温度4"
+      },
+      "phase_a_voltage": {
+        "name": "A相电压"
+      },
+      "phase_b_voltage": {
+        "name": "B相电压"
+      },
+      "phase_c_voltage": {
+        "name": "C相电压"
+      },
+      "phase_a_current": {
+        "name": "A相电流"
+      },
+      "phase_b_current": {
+        "name": "B相电流"
+      },
+      "phase_c_current": {
+        "name": "C相电流"
+      },
+      "analog_input_1": {
+        "name": "模拟量输入1"
+      },
+      "analog_input_2": {
+        "name": "模拟量输入2"
+      },
+      "analog_input_3": {
+        "name": "模拟量输入3"
+      },
+      "fault_code": {
+        "name": "故障码"
+      },
+      "carbon_dioxide": {
+        "name": "二氧化碳浓度"
+      },
+      "pm1": {
+        "name": "PM1"
+      },
+      "pm25": {
+        "name": "PM2.5"
+      },
+      "pm10": {
+        "name": "PM10"
+      },
+      "formaldehyde": {
+        "name": "甲醛"
+      },
+      "volatile_organic_compounds": {
+        "name": "VOC"
+      },
+      "carbon_monoxide": {
+        "name": "一氧化碳"
+      },
+      "total_water": {
+        "name": "累计用水量"
+      },
+      "water_flow_rate": {
+        "name": "瞬时流量"
+      },
+      "combined_active_energy": {
+        "name": "组合有功电能"
+      },
+      "forward_active_energy": {
+        "name": "正向有功电能"
+      },
+      "reverse_active_energy": {
+        "name": "反向有功电能"
+      },
+      "line_ab_voltage": {
+        "name": "AB线电压"
+      },
+      "line_bc_voltage": {
+        "name": "BC线电压"
+      },
+      "line_ac_voltage": {
+        "name": "AC线电压"
+      },
+      "total_active_power": {
+        "name": "合相有功功率"
+      },
+      "phase_a_active_power": {
+        "name": "A相有功功率"
+      },
+      "phase_b_active_power": {
+        "name": "B相有功功率"
+      },
+      "phase_c_active_power": {
+        "name": "C相有功功率"
+      },
+      "combined_power_factor": {
+        "name": "合相功率因数"
+      },
+      "phase_a_power_factor": {
+        "name": "A相功率因数"
+      },
+      "phase_b_power_factor": {
+        "name": "B相功率因数"
+      },
+      "phase_c_power_factor": {
+        "name": "C相功率因数"
+      },
+      "phase_a_harmonic_current": {
+        "name": "A相谐波电流"
+      },
+      "phase_b_harmonic_current": {
+        "name": "B相谐波电流"
+      },
+      "phase_c_harmonic_current": {
+        "name": "C相谐波电流"
+      },
+      "frequency": {
+        "name": "当前频率"
+      },
+      "phase_a_reactive_power": {
+        "name": "A相无功功率"
+      },
+      "phase_b_reactive_power": {
+        "name": "B相无功功率"
+      },
+      "phase_c_reactive_power": {
+        "name": "C相无功功率"
+      },
+      "total_reactive_power": {
+        "name": "合相无功功率"
+      },
+      "reported_device_name": {
+        "name": "设备上报名称"
+      },
+      "electrical_parameters": {
+        "name": "电参量配置"
+      },
+      "modbus_address": {
+        "name": "Modbus地址"
+      },
+      "dlt645_address": {
+        "name": "DLT645地址"
+      },
+      "transformer_ratio": {
+        "name": "互感器变比"
+      },
       "modbus_read_result": {
         "name": "Modbus读取结果",
-        "state": {"success": "成功", "failure": "失败", "partial_success": "部分成功"}
+        "state": {
+          "success": "成功",
+          "failure": "失败",
+          "partial_success": "部分成功"
+        }
       },
       "modbus_write_result": {
         "name": "Modbus写入结果",
-        "state": {"success": "成功", "failure": "失败", "partial_success": "部分成功"}
+        "state": {
+          "success": "成功",
+          "failure": "失败",
+          "partial_success": "部分成功"
+        }
       },
-      "indoor_humidity": {"name": "室内湿度"},
-      "wifi_signal": {"name": "Wi-Fi 信号"},
-      "target_count": {"name": "目标数量"},
-      "persons_in_fenced_zones": {"name": "围栏区域内人数"},
-      "zone_1_target_count": {"name": "区域1目标数量"},
-      "zone_2_target_count": {"name": "区域2目标数量"},
-      "zone_3_target_count": {"name": "区域3目标数量"},
-      "zone_4_target_count": {"name": "区域4目标数量"},
-      "position_targets": {"name": "定位目标"},
-      "nearest_horizontal_distance": {"name": "最近目标水平距离"},
-      "nearest_distance": {"name": "最近目标三维距离"},
-      "distance": {"name": "距离"},
-      "target_distance": {"name": "目标距离"},
+      "indoor_humidity": {
+        "name": "室内湿度"
+      },
+      "wifi_signal": {
+        "name": "Wi-Fi 信号"
+      },
+      "target_count": {
+        "name": "目标数量"
+      },
+      "persons_in_fenced_zones": {
+        "name": "围栏区域内人数"
+      },
+      "zone_1_target_count": {
+        "name": "区域1目标数量"
+      },
+      "zone_2_target_count": {
+        "name": "区域2目标数量"
+      },
+      "zone_3_target_count": {
+        "name": "区域3目标数量"
+      },
+      "zone_4_target_count": {
+        "name": "区域4目标数量"
+      },
+      "position_targets": {
+        "name": "定位目标"
+      },
+      "nearest_horizontal_distance": {
+        "name": "最近目标水平距离"
+      },
+      "nearest_distance": {
+        "name": "最近目标三维距离"
+      },
+      "distance": {
+        "name": "距离"
+      },
+      "target_distance": {
+        "name": "目标距离"
+      },
       "ac_panel_device_type": {
         "name": "设备类型",
-        "state": {"water_cooled": "水机", "vrv": "VRV"}
+        "state": {
+          "water_cooled": "水机",
+          "vrv": "VRV"
+        }
       },
-      "firmware_version": {"name": "固件版本"},
+      "firmware_version": {
+        "name": "固件版本"
+      },
       "running_state": {
         "name": "运行状态",
-        "state": {"stopped": "停止", "running": "运行"}
+        "state": {
+          "stopped": "停止",
+          "running": "运行"
+        }
       },
-      "unit_fault": {"name": "机组故障"},
-      "medium_temperature": {"name": "介质温度"},
-      "supply_temperature": {"name": "供水温度"},
-      "return_temperature": {"name": "回水温度"},
-      "power_on_time": {"name": "开机时间"},
-      "pressure": {"name": "压力"},
-      "set_temperature": {"name": "设定温度"},
-      "burner_time": {"name": "燃烧时间"},
-      "overtemperature_fault": {"name": "超温故障"},
-      "overpressure_fault": {"name": "超压故障"},
-      "burner_fault": {"name": "燃烧器故障"},
-      "device_name": {"name": "设备名称"},
+      "unit_fault": {
+        "name": "机组故障"
+      },
+      "medium_temperature": {
+        "name": "介质温度"
+      },
+      "supply_temperature": {
+        "name": "供水温度"
+      },
+      "return_temperature": {
+        "name": "回水温度"
+      },
+      "power_on_time": {
+        "name": "开机时间"
+      },
+      "pressure": {
+        "name": "压力"
+      },
+      "set_temperature": {
+        "name": "设定温度"
+      },
+      "burner_time": {
+        "name": "燃烧时间"
+      },
+      "overtemperature_fault": {
+        "name": "超温故障"
+      },
+      "overpressure_fault": {
+        "name": "超压故障"
+      },
+      "burner_fault": {
+        "name": "燃烧器故障"
+      },
+      "device_name": {
+        "name": "设备名称"
+      },
       "pump_state": {
         "name": "水泵状态",
-        "state": {"normal": "正常", "accelerating": "加速", "decelerating": "减速"}
+        "state": {
+          "normal": "正常",
+          "accelerating": "加速",
+          "decelerating": "减速"
+        }
       },
       "rotation_status": {
         "name": "旋转状态",
-        "state": {"stopped": "未旋转", "rotating": "旋转"}
+        "state": {
+          "stopped": "未旋转",
+          "rotating": "旋转"
+        }
       },
-      "runtime": {"name": "运行时间"},
-      "voltage": {"name": "输入电压"},
-      "frequency": {"name": "当前频率"},
-      "current": {"name": "输入电流"},
-      "total_consumption": {"name": "累计用电"},
-      "speed": {"name": "实际转速"},
-      "flow": {"name": "流量"},
-      "frequency_feedback": {"name": "频率设定反馈"},
-      "electricity_meter_id": {"name": "电表"}
+      "runtime": {
+        "name": "运行时间"
+      },
+      "voltage": {
+        "name": "输入电压"
+      },
+      "current": {
+        "name": "输入电流"
+      },
+      "total_consumption": {
+        "name": "累计用电"
+      },
+      "speed": {
+        "name": "实际转速"
+      },
+      "flow": {
+        "name": "流量"
+      },
+      "frequency_feedback": {
+        "name": "频率设定反馈"
+      },
+      "electricity_meter_id": {
+        "name": "电表"
+      },
+      "chiller_compressor_1": {
+        "name": "压缩机1",
+        "state": {
+          "stopped": "停机",
+          "running": "运行"
+        }
+      },
+      "chiller_compressor_2": {
+        "name": "压缩机2",
+        "state": {
+          "stopped": "停机",
+          "running": "运行"
+        }
+      },
+      "chiller_compressor_3": {
+        "name": "压缩机3",
+        "state": {
+          "stopped": "停机",
+          "running": "运行"
+        }
+      },
+      "chiller_compressor_4": {
+        "name": "压缩机4",
+        "state": {
+          "stopped": "停机",
+          "running": "运行"
+        }
+      },
+      "chiller_remote_state": {
+        "name": "远程状态",
+        "state": {
+          "local": "本地",
+          "remote": "远程"
+        }
+      },
+      "chiller_device_model": {
+        "name": "设备型号"
+      },
+      "chiller_start_count": {
+        "name": "开机次数"
+      },
+      "chiller_priority": {
+        "name": "优先级"
+      },
+      "chiller_compressor_1_current": {
+        "name": "压缩机1电流"
+      },
+      "chiller_compressor_2_current": {
+        "name": "压缩机2电流"
+      },
+      "chiller_compressor_3_current": {
+        "name": "压缩机3电流"
+      },
+      "chiller_compressor_4_current": {
+        "name": "压缩机4电流"
+      },
+      "chiller_evaporator_outlet_temperature": {
+        "name": "蒸发器出水温度"
+      },
+      "chiller_condenser_outlet_temperature": {
+        "name": "冷凝器出水温度"
+      },
+      "chiller_evaporator_inlet_temperature": {
+        "name": "蒸发器进水温度"
+      },
+      "chiller_condenser_inlet_temperature": {
+        "name": "冷凝器进水温度"
+      },
+      "chiller_suction_pressure": {
+        "name": "吸气压力"
+      },
+      "chiller_discharge_pressure": {
+        "name": "排气压力"
+      },
+      "chiller_compressor_1_capacity": {
+        "name": "1号压缩机当前容量"
+      },
+      "chiller_compressor_2_capacity": {
+        "name": "2号压缩机当前容量"
+      },
+      "chiller_compressor_3_capacity": {
+        "name": "3号压缩机当前容量"
+      },
+      "chiller_compressor_4_capacity": {
+        "name": "4号压缩机当前容量"
+      },
+      "chiller_pressure_difference": {
+        "name": "吸排气压差"
+      },
+      "chiller_cooling_valve": {
+        "name": "冷却阀"
+      },
+      "chiller_chilled_water_valve": {
+        "name": "冷冻阀"
+      },
+      "chiller_setpoint_feedback": {
+        "name": "出水温度设定反馈"
+      },
+      "chiller_suction_pressure_upper": {
+        "name": "吸气压力上限"
+      },
+      "chiller_discharge_pressure_upper": {
+        "name": "排气压力上限"
+      },
+      "chiller_suction_pressure_lower": {
+        "name": "吸气压力下限"
+      },
+      "chiller_discharge_pressure_lower": {
+        "name": "排气压力下限"
+      },
+      "chiller_suction_pressure_state": {
+        "name": "吸气压力状态",
+        "state": {
+          "normal": "正常",
+          "high": "过大",
+          "low": "过小"
+        }
+      },
+      "chiller_discharge_pressure_state": {
+        "name": "排气压力状态",
+        "state": {
+          "normal": "正常",
+          "high": "过大",
+          "low": "过小"
+        }
+      },
+      "chiller_maintenance": {
+        "name": "维保状态",
+        "state": {
+          "normal": "正常",
+          "maintenance": "维保中"
+        }
+      },
+      "chiller_vendor": {
+        "name": "厂商"
+      },
+      "chiller_evaporator_saturation_temperature": {
+        "name": "蒸发器饱和温度"
+      },
+      "chiller_condenser_saturation_temperature": {
+        "name": "冷凝器饱和温度"
+      },
+      "chiller_guide_vane_opening": {
+        "name": "导叶开度"
+      },
+      "chiller_load": {
+        "name": "机组负荷"
+      },
+      "chiller_compressor_count": {
+        "name": "压缩机数量"
+      },
+      "chiller_load_setpoint": {
+        "name": "机组负荷设定"
+      },
+      "chiller_oil_pressure_difference": {
+        "name": "油压差"
+      },
+      "chiller_startup_time": {
+        "name": "开机时间"
+      },
+      "chiller_rated_power": {
+        "name": "额定功率"
+      }
     },
     "binary_sensor": {
-      "occupancy": {"name": "人体感应"},
-      "signal_input_1": {"name": "信号输入1"},
-      "signal_input_2": {"name": "信号输入2"},
-      "signal_input_3": {"name": "信号输入3"},
-      "phase_a_overload": {"name": "A相过载"},
-      "phase_b_overload": {"name": "B相过载"},
-      "phase_c_overload": {"name": "C相过载"},
-      "position_subscription": {"name": "定位订阅"},
-      "zone_1_presence": {"name": "区域1有人"},
-      "zone_2_presence": {"name": "区域2有人"},
-      "zone_3_presence": {"name": "区域3有人"},
-      "zone_4_presence": {"name": "区域4有人"}
+      "occupancy": {
+        "name": "人体感应"
+      },
+      "signal_input_1": {
+        "name": "信号输入1"
+      },
+      "signal_input_2": {
+        "name": "信号输入2"
+      },
+      "signal_input_3": {
+        "name": "信号输入3"
+      },
+      "phase_a_overload": {
+        "name": "A相过载"
+      },
+      "phase_b_overload": {
+        "name": "B相过载"
+      },
+      "phase_c_overload": {
+        "name": "C相过载"
+      },
+      "position_subscription": {
+        "name": "定位订阅"
+      },
+      "zone_1_presence": {
+        "name": "区域1有人"
+      },
+      "zone_2_presence": {
+        "name": "区域2有人"
+      },
+      "zone_3_presence": {
+        "name": "区域3有人"
+      },
+      "zone_4_presence": {
+        "name": "区域4有人"
+      }
     },
     "event": {
-      "key": {"name": "按键"},
+      "key": {
+        "name": "按键"
+      },
       "esensor_key": {
         "name": "按键",
         "event_type": {
@@ -192,106 +618,227 @@
       },
       "scene_key_1": {
         "name": "场景按键1",
-        "event_type": {"pressed": "按下"}
+        "event_type": {
+          "pressed": "按下"
+        }
       },
       "scene_key_2": {
         "name": "场景按键2",
-        "event_type": {"pressed": "按下"}
+        "event_type": {
+          "pressed": "按下"
+        }
       },
       "scene_key_3": {
         "name": "场景按键3",
-        "event_type": {"pressed": "按下"}
+        "event_type": {
+          "pressed": "按下"
+        }
       },
       "scene_key_4": {
         "name": "场景按键4",
-        "event_type": {"pressed": "按下"}
+        "event_type": {
+          "pressed": "按下"
+        }
       },
       "scene_key_5": {
         "name": "场景按键5",
-        "event_type": {"pressed": "按下"}
+        "event_type": {
+          "pressed": "按下"
+        }
       },
       "scene_key_6": {
         "name": "场景按键6",
-        "event_type": {"pressed": "按下"}
+        "event_type": {
+          "pressed": "按下"
+        }
       }
     },
     "number": {
-      "voltage_output": {"name": "电压输出"},
-      "valve_opening_setpoint": {"name": "开合度设定"},
-      "frequency_setpoint": {"name": "频率设置"},
-      "maximum_speed": {"name": "最大转速"},
-      "minimum_speed": {"name": "最小转速"},
-      "radar_sensitivity": {"name": "灵敏度级别"},
-      "radar_trigger_speed": {"name": "触发速度级别"},
-      "radar_install_mode": {"name": "安装模式"},
-      "radar_height": {"name": "安装高度"},
-      "radar_install_direction": {"name": "安装方向"},
-      "radar_z_range_minimum": {"name": "Z轴最小检测范围"},
-      "radar_z_range_maximum": {"name": "Z轴最大检测范围"},
-      "radar_default_absence_delay": {"name": "默认无人延迟"},
-      "radar_zone_1_absence_delay": {"name": "区域1无人延迟"},
-      "radar_zone_2_absence_delay": {"name": "区域2无人延迟"},
-      "radar_zone_3_absence_delay": {"name": "区域3无人延迟"},
-      "radar_zone_4_absence_delay": {"name": "区域4无人延迟"}
-      ,
-      "emotion_absence_delay": {"name": "无人延迟"},
-      "emotion_sensitivity": {"name": "灵敏度级别"},
-      "absence_delay": {"name": "无人延迟"}
+      "voltage_output": {
+        "name": "电压输出"
+      },
+      "valve_opening_setpoint": {
+        "name": "开合度设定"
+      },
+      "frequency_setpoint": {
+        "name": "频率设置"
+      },
+      "maximum_speed": {
+        "name": "最大转速"
+      },
+      "minimum_speed": {
+        "name": "最小转速"
+      },
+      "radar_sensitivity": {
+        "name": "灵敏度级别"
+      },
+      "radar_trigger_speed": {
+        "name": "触发速度级别"
+      },
+      "radar_install_mode": {
+        "name": "安装模式"
+      },
+      "radar_height": {
+        "name": "安装高度"
+      },
+      "radar_install_direction": {
+        "name": "安装方向"
+      },
+      "radar_z_range_minimum": {
+        "name": "Z轴最小检测范围"
+      },
+      "radar_z_range_maximum": {
+        "name": "Z轴最大检测范围"
+      },
+      "radar_default_absence_delay": {
+        "name": "默认无人延迟"
+      },
+      "radar_zone_1_absence_delay": {
+        "name": "区域1无人延迟"
+      },
+      "radar_zone_2_absence_delay": {
+        "name": "区域2无人延迟"
+      },
+      "radar_zone_3_absence_delay": {
+        "name": "区域3无人延迟"
+      },
+      "radar_zone_4_absence_delay": {
+        "name": "区域4无人延迟"
+      },
+      "emotion_absence_delay": {
+        "name": "无人延迟"
+      },
+      "emotion_sensitivity": {
+        "name": "灵敏度级别"
+      },
+      "absence_delay": {
+        "name": "无人延迟"
+      },
+      "chiller_temperature_setpoint": {
+        "name": "冷冻水出水温度设定"
+      }
     },
     "climate": {
-      "air_conditioner": {"name": "空调"},
-      "water_ac_panel": {"name": "水冷空调"},
-      "eac1_air_conditioner": {"name": "空调"}
+      "air_conditioner": {
+        "name": "空调"
+      },
+      "water_ac_panel": {
+        "name": "水冷空调"
+      },
+      "eac1_air_conditioner": {
+        "name": "空调"
+      }
     },
     "switch": {
-      "switch_1": {"name": "开关1"},
-      "switch_2": {"name": "开关2"},
-      "switch_3": {"name": "开关3"},
-      "switch_4": {"name": "开关4"},
-      "switch_5": {"name": "开关5"},
-      "switch_6": {"name": "开关6"},
-      "switch_7": {"name": "开关7"},
-      "all_switches": {"name": "全部开关"},
-      "key_lock": {"name": "按键锁定"},
-      "panel_backlight": {"name": "面板背光"},
-      "modbus_lighting": {"name": "照明"},
-      "breaker": {"name": "空开"},
-      "frequency_converter_power": {"name": "开关"},
-      "frequency_converter_enabled": {"name": "启用"}
+      "switch_1": {
+        "name": "开关1"
+      },
+      "switch_2": {
+        "name": "开关2"
+      },
+      "switch_3": {
+        "name": "开关3"
+      },
+      "switch_4": {
+        "name": "开关4"
+      },
+      "switch_5": {
+        "name": "开关5"
+      },
+      "switch_6": {
+        "name": "开关6"
+      },
+      "switch_7": {
+        "name": "开关7"
+      },
+      "all_switches": {
+        "name": "全部开关"
+      },
+      "key_lock": {
+        "name": "按键锁定"
+      },
+      "panel_backlight": {
+        "name": "面板背光"
+      },
+      "modbus_lighting": {
+        "name": "照明"
+      },
+      "breaker": {
+        "name": "空开"
+      },
+      "frequency_converter_power": {
+        "name": "开关"
+      },
+      "frequency_converter_enabled": {
+        "name": "启用"
+      },
+      "chiller_power": {
+        "name": "电源"
+      },
+      "chiller_enabled": {
+        "name": "启用"
+      }
     },
     "select": {
       "analog_input_1_mode": {
         "name": "模拟量输入1模式",
-        "state": {"current": "电流", "voltage": "电压"}
+        "state": {
+          "current": "电流",
+          "voltage": "电压"
+        }
       },
       "analog_input_2_mode": {
         "name": "模拟量输入2模式",
-        "state": {"current": "电流", "voltage": "电压"}
+        "state": {
+          "current": "电流",
+          "voltage": "电压"
+        }
       },
       "analog_input_3_mode": {
         "name": "模拟量输入3模式",
-        "state": {"current": "电流", "voltage": "电压"}
+        "state": {
+          "current": "电流",
+          "voltage": "电压"
+        }
       },
       "gas_boiler_start_state": {
         "name": "启停",
-        "state": {"start": "启动", "stop": "停止"}
+        "state": {
+          "start": "启动",
+          "stop": "停止"
+        }
       },
       "frequency_converter_pump_type": {
         "name": "水泵类型",
-        "state": {"unclassified": "未分类", "chilled_water": "冷冻泵", "cooling_water": "冷却泵"}
+        "state": {
+          "unclassified": "未分类",
+          "chilled_water": "冷冻泵",
+          "cooling_water": "冷却泵"
+        }
       },
       "frequency_converter_set_state": {
         "name": "状态选择",
-        "state": {"off": "关闭", "manual": "手动", "automatic": "自动"}
+        "state": {
+          "off": "关闭",
+          "manual": "手动",
+          "automatic": "自动"
+        }
       },
       "frequency_converter_control_method": {
         "name": "控制方式",
-        "state": {"manual": "手动", "automatic": "自动"}
+        "state": {
+          "manual": "手动",
+          "automatic": "自动"
+        }
       }
     },
     "button": {
-      "gas_boiler_start": {"name": "开"},
-      "gas_boiler_stop": {"name": "关"}
+      "gas_boiler_start": {
+        "name": "开"
+      },
+      "gas_boiler_stop": {
+        "name": "关"
+      }
     }
   }
 }
