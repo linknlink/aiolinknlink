@@ -14,11 +14,14 @@ from aiolinknlink import (
     FREQUENCY_CONVERTER_ENABLED_FIELD,
     FREQUENCY_CONVERTER_POWER_FIELD,
     LIGHT8_MASTER_POWER_FIELD,
+    MODBUS_LIGHTING_POWER_FIELD,
+    MODBUS_LIGHTING_STATE_FIELD,
     PID_8_CHANNEL_LIGHT_SWITCH,
     PID_BOX7_CONTROLLER,
     PID_DTU,
     PID_EAC1_PANEL,
     PID_MODBUS_FREQUENCY_CONVERTER,
+    PID_MODBUS_LIGHTING,
     PID_SINGLE_CHANNEL_LIGHT_SWITCH,
     PID_SMART_BREAKER,
     PID_THREE_CHANNEL_LIGHT_SWITCH,
@@ -105,6 +108,14 @@ SMART_BREAKER_SWITCHES = (
         icon="mdi:electric-switch",
     ),
 )
+MODBUS_LIGHTING_SWITCHES = (
+    SwitchEntityDescription(
+        key=MODBUS_LIGHTING_STATE_FIELD,
+        name="Light",
+        translation_key="modbus_lighting",
+        icon="mdi:lightbulb",
+    ),
+)
 FREQUENCY_CONVERTER_SWITCHES = (
     SwitchEntityDescription(
         key=FREQUENCY_CONVERTER_POWER_FIELD,
@@ -138,6 +149,7 @@ SWITCHES_BY_PID = {
     PID_TWO_CHANNEL_LIGHT_SWITCH: TWO_CHANNEL_LIGHT_SWITCHES,
     PID_THREE_CHANNEL_LIGHT_SWITCH: THREE_CHANNEL_LIGHT_SWITCHES,
     PID_SMART_BREAKER: SMART_BREAKER_SWITCHES,
+    PID_MODBUS_LIGHTING: MODBUS_LIGHTING_SWITCHES,
 }
 
 
@@ -178,6 +190,8 @@ class IbgPowerSwitch(IbgCoordinatorEntity, SwitchEntity):
 
     def _command_key(self) -> str:
         """Return the writable field for this switch."""
+        if self.key == MODBUS_LIGHTING_STATE_FIELD:
+            return MODBUS_LIGHTING_POWER_FIELD
         if self.key == "state":
             return "pwr"
         return self.key

@@ -229,6 +229,7 @@
       "all_switches": {"name": "All switches"},
       "key_lock": {"name": "Key lock"},
       "panel_backlight": {"name": "Panel backlight"},
+      "modbus_lighting": {"name": "Light"},
       "breaker": {"name": "Breaker"},
       "frequency_converter_power": {"name": "Power"},
       "frequency_converter_enabled": {"name": "Enabled"}

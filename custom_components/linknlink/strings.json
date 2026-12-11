@@ -548,6 +548,9 @@
       "panel_backlight": {
         "name": "Panel backlight"
       },
+      "modbus_lighting": {
+        "name": "Light"
+      },
       "breaker": {
         "name": "Breaker"
       },

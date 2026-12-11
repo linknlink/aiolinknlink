@@ -229,6 +229,7 @@
       "all_switches": {"name": "全部开关"},
       "key_lock": {"name": "按键锁定"},
       "panel_backlight": {"name": "面板背光"},
+      "modbus_lighting": {"name": "照明"},
       "breaker": {"name": "空开"},
       "frequency_converter_power": {"name": "开关"},
       "frequency_converter_enabled": {"name": "启用"}

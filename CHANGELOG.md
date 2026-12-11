@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Add PID `94150100` Modbus lighting. The switch writes `pwr` and displays the
+  read-only `pwr_state`. Address, device name, and Modbus results are disabled
+  diagnostics. The profile has not been verified on hardware.
+
 - Add PID `9d170100` read-only Modbus occupancy sensors. Presence is an
   occupancy binary sensor, and address, device name, and Modbus results are
   disabled diagnostics. The profile has not been verified on hardware.

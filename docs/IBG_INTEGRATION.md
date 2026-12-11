@@ -103,6 +103,11 @@ occupancy binary sensor. `humanDetected` is absent at `0` and present at `1`.
 Modbus address, device name, and Modbus read/write results are disabled
 diagnostics. The profile is read-only and has not been verified on hardware.
 
+PID `00000000000000000000000094150100` Modbus lighting exposes one switch.
+The switch writes `pwr` and displays the read-only `pwr_state` (`0` off, `1`
+on). Modbus address, device name, and Modbus results are disabled diagnostics.
+The profile has not been verified on hardware.
+
 PID `000000000000000000000000bd150100` Modbus pressure sensors expose pressure
 in kPa. The documented raw range -32768 to 32767 is divided by 10. Modbus
 address, device name, and Modbus results are disabled diagnostics. The profile

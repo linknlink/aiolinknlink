@@ -21,6 +21,7 @@ from aiolinknlink import (
     PID_MODBUS_AIR_QUALITY,
     PID_MODBUS_ELECTRICITY_METER,
     PID_MODBUS_FREQUENCY_CONVERTER,
+    PID_MODBUS_LIGHTING,
     PID_MODBUS_MULTI_SENSOR,
     PID_MODBUS_OCCUPANCY,
     PID_MODBUS_PRESSURE,
@@ -999,6 +1000,33 @@ def test_modbus_occupancy_and_pressure_reject_invalid_values() -> None:
     assert normalize_subdevice_state(PID_MODBUS_PRESSURE, {"pressure": -32768}) == {"pressure": -3276.8}
 
 
+def test_modbus_lighting_uses_feedback_state() -> None:
+    assert normalize_subdevice_state(
+        PID_MODBUS_LIGHTING,
+        {
+            "pwr": 0,
+            "pwr_state": 1,
+            "address": 8,
+            "devicename": " lobby light ",
+            "modbusreadresult": 0,
+            "modbuswriteresult": 2,
+        },
+    ) == {
+        "pwr_state": True,
+        "address": 8,
+        "devicename": "lobby light",
+        "modbusreadresult": "success",
+        "modbuswriteresult": "partial_success",
+    }
+
+
+def test_modbus_lighting_rejects_invalid_values() -> None:
+    assert normalize_subdevice_state(
+        PID_MODBUS_LIGHTING,
+        {"pwr": 1, "pwr_state": 2, "address": 256, "devicename": " ", "modbusreadresult": 3},
+    ) == {}
+
+
 async def test_valve_state_normalization_uses_documented_range() -> None:
 
     values = normalize_subdevice_state(
@@ -1525,6 +1553,85 @@ async def test_box7_set_state_sends_only_reviewed_boolean_control() -> None:
     )
 
     assert state.values == {"pwr1": False, "pwr3": True, "power": 12.0}
+
+
+async def test_modbus_lighting_writes_command_and_confirms_feedback() -> None:
+    device = IbgSubDevice(
+        "00112233445500009415010001000000",
+        PID_MODBUS_LIGHTING,
+        "Light 1",
+        True,
+    )
+
+    async def exchange(
+        _ip: str,
+        _port: int,
+        packet: bytes,
+        _timeout: float,
+        _accept: dna.PacketAcceptor | None,
+    ) -> bytes:
+        _header, body = dna.parse_blc_packet(packet)
+        _aes, plain = dna.parse_blc_encrypted_payload(body, SESSION_KEY)
+        frame = gateway.parse_gateway_frame(plain)
+        assert frame.command_type == gateway.CMD_SET_STATUS
+        assert frame.payload == {"did": device.did, "pwr": 1}
+        return _response_packet(
+            packet,
+            SESSION_KEY,
+            gateway.build_gateway_frame(
+                gateway.CMD_STATUS_RESPONSE,
+                {
+                    "did": device.did,
+                    "pid": PID_MODBUS_LIGHTING,
+                    "pwr": 1,
+                    "pwr_state": 1,
+                    "address": 8,
+                },
+            ),
+        )
+
+    state = await IbgClient().set_subdevice_state(
+        IbgSession(device=GATEWAY, session_key=SESSION_KEY),
+        device,
+        {"pwr": True},
+        exchange=exchange,
+    )
+
+    assert state.values["pwr_state"] is True
+    assert state.values["address"] == 8
+
+
+async def test_modbus_lighting_rejects_unconfirmed_feedback() -> None:
+    device = IbgSubDevice(
+        "00112233445500009415010001000000",
+        PID_MODBUS_LIGHTING,
+        "Light 1",
+        True,
+    )
+
+    async def exchange(
+        _ip: str,
+        _port: int,
+        packet: bytes,
+        _timeout: float,
+        _accept: dna.PacketAcceptor | None,
+    ) -> bytes:
+        return _response_packet(
+            packet,
+            SESSION_KEY,
+            gateway.build_gateway_frame(
+                gateway.CMD_STATUS_RESPONSE,
+                {"did": device.did, "pid": PID_MODBUS_LIGHTING, "pwr": 1, "pwr_state": 0},
+            ),
+        )
+
+    with pytest.raises(IbgProtocolError, match="did not confirm"):
+        await IbgClient().set_subdevice_state(
+            IbgSession(device=GATEWAY, session_key=SESSION_KEY),
+            device,
+            {"pwr": True},
+            exchange=exchange,
+        )
 
 
 async def test_smart_breaker_accepts_queued_write_without_immediate_state() -> None:

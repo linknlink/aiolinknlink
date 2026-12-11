@@ -38,6 +38,7 @@ from aiolinknlink import (  # noqa: E402
     PID_MODBUS_AIR_QUALITY,
     PID_MODBUS_ELECTRICITY_METER,
     PID_MODBUS_FREQUENCY_CONVERTER,
+    PID_MODBUS_LIGHTING,
     PID_MODBUS_MULTI_SENSOR,
     PID_MODBUS_OCCUPANCY,
     PID_MODBUS_PRESSURE,
@@ -110,6 +111,7 @@ from custom_components.linknlink.sensor import (  # noqa: E402
     MODBUS_AC_SENSORS,
     MODBUS_AIR_QUALITY_SENSORS,
     MODBUS_ELECTRICITY_METER_SENSORS,
+    MODBUS_LIGHTING_SENSORS,
     MODBUS_MULTI_SENSORS,
     MODBUS_OCCUPANCY_SENSORS,
     MODBUS_PRESSURE_SENSORS,
@@ -127,6 +129,7 @@ from custom_components.linknlink.switch import (  # noqa: E402
     EAC1_SWITCHES,
     FREQUENCY_CONVERTER_SWITCHES,
     LIGHT8_SWITCHES,
+    MODBUS_LIGHTING_SWITCHES,
     SINGLE_CHANNEL_LIGHT_SWITCHES,
     SMART_BREAKER_SWITCHES,
     SWITCHES_BY_PID,
@@ -966,6 +969,16 @@ def test_modbus_occupancy_and_pressure_catalogs() -> None:
     assert pressure.key == "pressure"
     assert pressure.device_class == SensorDeviceClass.PRESSURE
     assert pressure.native_unit_of_measurement == "kPa"
+
+    assert SWITCHES_BY_PID[PID_MODBUS_LIGHTING] == MODBUS_LIGHTING_SWITCHES
+    assert [description.key for description in MODBUS_LIGHTING_SWITCHES] == ["pwr_state"]
+    assert SENSORS_BY_PID[PID_MODBUS_LIGHTING] == MODBUS_LIGHTING_SENSORS
+    assert [description.key for description in MODBUS_LIGHTING_SENSORS] == [
+        "address",
+        "devicename",
+        "modbusreadresult",
+        "modbuswriteresult",
+    ]
     assert len(VALVE_SENSORS) == 5
     assert [description.key for description in VALVE_SENSORS] == [
         "opening_degree",
@@ -1105,6 +1118,8 @@ def test_entity_translations_cover_parameter_derived_names() -> None:
             for description in MODBUS_OCCUPANCY_BINARY_SENSORS
         )
         assert all(description.translation_key in sensor_names for description in MODBUS_PRESSURE_SENSORS)
+        assert all(description.translation_key in switch_names for description in MODBUS_LIGHTING_SWITCHES)
+        assert all(description.translation_key in sensor_names for description in MODBUS_LIGHTING_SENSORS)
         assert "valve_opening_setpoint" in number_names
         assert all(description.translation_key in select_names for description, _values in FREQUENCY_CONVERTER_SELECTS)
         assert set(select_names["frequency_converter_pump_type"]["state"]) == {

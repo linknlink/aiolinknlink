@@ -27,6 +27,7 @@ PID_MODBUS_FREQUENCY_CONVERTER = "000000000000000000000000f7140100"
 PID_MODBUS_VALVE = "0000000000000000000000000b160100"
 PID_MODBUS_OCCUPANCY = "0000000000000000000000009d170100"
 PID_MODBUS_PRESSURE = "000000000000000000000000bd150100"
+PID_MODBUS_LIGHTING = "00000000000000000000000094150100"
 PID_MODBUS_WATER_METER = "00000000000000000000000034150100"
 PID_MODBUS_ELECTRICITY_METER = "000000000000000000000000ed140100"
 PID_DLT645_ELECTRICITY_METER = "000000000000000000000000d10f0100"
@@ -54,6 +55,7 @@ SUPPORTED_SUBDEVICE_PIDS = frozenset(
         PID_MODBUS_VALVE,
         PID_MODBUS_OCCUPANCY,
         PID_MODBUS_PRESSURE,
+        PID_MODBUS_LIGHTING,
         PID_MODBUS_WATER_METER,
         PID_MODBUS_ELECTRICITY_METER,
         PID_DLT645_ELECTRICITY_METER,
@@ -99,6 +101,9 @@ SMART_BREAKER_FEEDBACK_FIELDS = ("pwr_state", "state")
 SMART_BREAKER_STATE_FIELDS = (*SMART_BREAKER_FEEDBACK_FIELDS, SMART_BREAKER_POWER_FIELD)
 SMART_BREAKER_STATE_FIELD = "state"
 SMART_BREAKER_WRITABLE_FIELDS = frozenset({SMART_BREAKER_POWER_FIELD})
+MODBUS_LIGHTING_POWER_FIELD = "pwr"
+MODBUS_LIGHTING_STATE_FIELD = "pwr_state"
+MODBUS_LIGHTING_WRITABLE_FIELDS = frozenset({MODBUS_LIGHTING_POWER_FIELD})
 DTU_POWER_FIELDS = frozenset(f"pwr{channel}" for channel in range(1, 3))
 DTU_VOLTAGE_OUTPUT_FIELD = "voltage"
 DTU_ANALOG_MODE_FIELDS = frozenset(f"date{channel}_type" for channel in range(1, 4))
@@ -435,6 +440,7 @@ class IbgClient:
             PID_GAS_BOILER,
             PID_MODBUS_FREQUENCY_CONVERTER,
             PID_MODBUS_VALVE,
+            PID_MODBUS_LIGHTING,
         }:
             raise IbgProtocolError(f"unsupported writable iBG subdevice PID: {device.pid}")
         if not device.online:
@@ -467,6 +473,8 @@ class IbgClient:
             writable_fields = FREQUENCY_CONVERTER_WRITABLE_FIELDS
         elif pid == PID_MODBUS_VALVE:
             writable_fields = VALVE_WRITABLE_FIELDS
+        elif pid == PID_MODBUS_LIGHTING:
+            writable_fields = MODBUS_LIGHTING_WRITABLE_FIELDS
         else:
             writable_fields = EAC1_WRITABLE_FIELDS
         invalid_fields = set(changes) - writable_fields
@@ -595,6 +603,11 @@ class IbgClient:
         _require_success(payload)
         _validate_state_identity(device, payload)
         values = normalize_subdevice_state(device.pid, payload)
+        if pid == PID_MODBUS_LIGHTING and MODBUS_LIGHTING_POWER_FIELD in expected_values:
+            # The command field is pwr, while the documented feedback is the
+            # read-only pwr_state. Confirm the physical state, not the command.
+            expected = expected_values.pop(MODBUS_LIGHTING_POWER_FIELD)
+            expected_values[MODBUS_LIGHTING_STATE_FIELD] = expected
         if pid == PID_SMART_BREAKER and SMART_BREAKER_POWER_FIELD in expected_values:
             # dna-mdbs queues the write and answers with the previous snapshot
             # plus the requested pwr field. This gateway's pwr_state read is
@@ -694,6 +707,8 @@ def normalize_subdevice_state(pid: str, payload: dict[str, Any]) -> dict[str, An
         return _normalize_modbus_occupancy_state(payload)
     if pid.lower() == PID_MODBUS_PRESSURE:
         return _normalize_modbus_pressure_state(payload)
+    if pid.lower() == PID_MODBUS_LIGHTING:
+        return _normalize_modbus_lighting_state(payload)
     if pid.lower() == PID_MODBUS_WATER_METER:
         return _normalize_modbus_water_meter_state(payload)
     if pid.lower() == PID_MODBUS_ELECTRICITY_METER:
@@ -1133,6 +1148,21 @@ def _normalize_modbus_pressure_state(payload: dict[str, Any]) -> dict[str, int |
     pressure = _number(payload.get("pressure"))
     if pressure is not None and -32_768 <= pressure <= 32_767:
         values["pressure"] = pressure / 10
+    address = payload.get("address")
+    if isinstance(address, int) and not isinstance(address, bool) and 0 <= address <= 255:
+        values["address"] = address
+    _normalize_modbus_diagnostics(payload, values)
+    return values
+
+
+def _normalize_modbus_lighting_state(payload: dict[str, Any]) -> dict[str, int | bool | str]:
+    """Normalize the documented Modbus lighting profile."""
+    values: dict[str, int | bool | str] = {}
+    state = payload.get(MODBUS_LIGHTING_STATE_FIELD)
+    if isinstance(state, bool):
+        values[MODBUS_LIGHTING_STATE_FIELD] = state
+    elif isinstance(state, int) and not isinstance(state, bool) and state in {0, 1}:
+        values[MODBUS_LIGHTING_STATE_FIELD] = bool(state)
     address = payload.get("address")
     if isinstance(address, int) and not isinstance(address, bool) and 0 <= address <= 255:
         values["address"] = address
