@@ -24,6 +24,7 @@ SUBDEVICE_MODELS = {
     "00000000000000000000000035160100": "Gas hot-water boiler with reset",
     "00000000000000000000000023160100": "Gas hot-water boiler",
     "000000000000000000000000f7140100": "Modbus frequency converter",
+    "0000000000000000000000000b160100": "Modbus valve",
     "00000000000000000000000034150100": "Modbus water meter",
     "000000000000000000000000ed140100": "Modbus electricity meter",
     "000000000000000000000000d10f0100": "DLT645 electricity meter",

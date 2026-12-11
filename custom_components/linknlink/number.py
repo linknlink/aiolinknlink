@@ -5,7 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from homeassistant.components.number import NumberEntity, NumberEntityDescription, NumberMode
-from homeassistant.const import UnitOfElectricPotential, UnitOfFrequency, UnitOfLength, UnitOfTime
+from homeassistant.const import PERCENTAGE, UnitOfElectricPotential, UnitOfFrequency, UnitOfLength, UnitOfTime
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity import EntityCategory
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
@@ -15,8 +15,10 @@ from aiolinknlink import (
     PID_DTU,
     PID_EMOTION,
     PID_MODBUS_FREQUENCY_CONVERTER,
+    PID_MODBUS_VALVE,
     TYPE_EMOTION,
     TYPE_EMOTION_WIRE,
+    VALVE_OPENING_SETPOINT_FIELD,
     DeviceCapability,
 )
 
@@ -238,6 +240,11 @@ async def async_setup_entry(
         if device.pid == PID_MODBUS_FREQUENCY_CONVERTER
         for description in FREQUENCY_CONVERTER_NUMBERS
     )
+    entities.extend(
+        IbgValveOpeningSetpoint(coordinator, device.did)
+        for device in coordinator.data.subdevices
+        if device.pid == PID_MODBUS_VALVE
+    )
     async_add_entities(entities)
 
 
@@ -279,6 +286,32 @@ FREQUENCY_CONVERTER_NUMBERS = (
         icon="mdi:speedometer-slow",
     ),
 )
+
+
+class IbgValveOpeningSetpoint(IbgCoordinatorEntity, NumberEntity):
+    """Confirmed 0-100% opening setpoint for a Modbus valve."""
+
+    _attr_name = "Opening setpoint"
+    _attr_translation_key = "valve_opening_setpoint"
+    _attr_native_min_value = 0
+    _attr_native_max_value = 100
+    _attr_native_step = 1
+    _attr_native_unit_of_measurement = PERCENTAGE
+    _attr_mode = NumberMode.SLIDER
+    _attr_icon = "mdi:valve"
+
+    def __init__(self, coordinator, did: str) -> None:
+        super().__init__(coordinator, did, VALVE_OPENING_SETPOINT_FIELD)
+
+    @property
+    def native_value(self) -> float | None:
+        """Return the confirmed opening setpoint."""
+        value = self._value()
+        return float(value) if isinstance(value, (int, float)) and not isinstance(value, bool) else None
+
+    async def async_set_native_value(self, value: float) -> None:
+        """Set the opening and wait for the valve to confirm it."""
+        await self.coordinator.async_set_subdevice_state(self.did, {self.key: value})
 
 
 class IbgFrequencyConverterNumber(IbgCoordinatorEntity, NumberEntity):

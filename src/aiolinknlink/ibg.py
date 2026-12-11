@@ -24,6 +24,7 @@ PID_MODBUS_AIR_QUALITY = "000000000000000000000000ff140100"
 PID_GAS_BOILER_RESET = "00000000000000000000000035160100"
 PID_GAS_BOILER = "00000000000000000000000023160100"
 PID_MODBUS_FREQUENCY_CONVERTER = "000000000000000000000000f7140100"
+PID_MODBUS_VALVE = "0000000000000000000000000b160100"
 PID_MODBUS_WATER_METER = "00000000000000000000000034150100"
 PID_MODBUS_ELECTRICITY_METER = "000000000000000000000000ed140100"
 PID_DLT645_ELECTRICITY_METER = "000000000000000000000000d10f0100"
@@ -48,6 +49,7 @@ SUPPORTED_SUBDEVICE_PIDS = frozenset(
         PID_GAS_BOILER_RESET,
         PID_GAS_BOILER,
         PID_MODBUS_FREQUENCY_CONVERTER,
+        PID_MODBUS_VALVE,
         PID_MODBUS_WATER_METER,
         PID_MODBUS_ELECTRICITY_METER,
         PID_DLT645_ELECTRICITY_METER,
@@ -175,6 +177,9 @@ FREQUENCY_CONVERTER_WRITABLE_FIELDS = (
 )
 FREQUENCY_CONVERTER_PUMP_STATE_FIELD = "pumpstate"
 FREQUENCY_CONVERTER_RUN_STATUS_FIELD = "run_status"
+VALVE_OPENING_FIELD = "opening_degree"
+VALVE_OPENING_SETPOINT_FIELD = "opening_degreeset"
+VALVE_WRITABLE_FIELDS = frozenset({VALVE_OPENING_SETPOINT_FIELD})
 MODBUS_RESULT_STATES = {0: "success", 1: "failure", 2: "partial_success"}
 DEFAULT_TIMEOUT = 5.0
 DEFAULT_AUTH_TIMEOUT = 10.0
@@ -424,6 +429,7 @@ class IbgClient:
             PID_GAS_BOILER_RESET,
             PID_GAS_BOILER,
             PID_MODBUS_FREQUENCY_CONVERTER,
+            PID_MODBUS_VALVE,
         }:
             raise IbgProtocolError(f"unsupported writable iBG subdevice PID: {device.pid}")
         if not device.online:
@@ -454,6 +460,8 @@ class IbgClient:
             writable_fields = GAS_BOILER_START_WRITABLE_FIELDS
         elif pid == PID_MODBUS_FREQUENCY_CONVERTER:
             writable_fields = FREQUENCY_CONVERTER_WRITABLE_FIELDS
+        elif pid == PID_MODBUS_VALVE:
+            writable_fields = VALVE_WRITABLE_FIELDS
         else:
             writable_fields = EAC1_WRITABLE_FIELDS
         invalid_fields = set(changes) - writable_fields
@@ -544,6 +552,13 @@ class IbgClient:
                     continue
                 if number is None or not float(number).is_integer() or not 0 <= number <= 65_535:
                     raise IbgProtocolError("frequency converter speed limit must be a whole number from 0 to 65535 rpm")
+                request_values[key] = int(number)
+                expected_values[key] = int(number)
+                continue
+            if key == VALVE_OPENING_SETPOINT_FIELD:
+                number = _number(value)
+                if number is None or not float(number).is_integer() or not 0 <= number <= 100:
+                    raise IbgProtocolError("valve opening setpoint must be a whole number from 0 to 100 percent")
                 request_values[key] = int(number)
                 expected_values[key] = int(number)
                 continue
@@ -668,6 +683,8 @@ def normalize_subdevice_state(pid: str, payload: dict[str, Any]) -> dict[str, An
         return _normalize_gas_boiler_state(payload)
     if pid.lower() == PID_MODBUS_FREQUENCY_CONVERTER:
         return _normalize_frequency_converter_state(payload)
+    if pid.lower() == PID_MODBUS_VALVE:
+        return _normalize_valve_state(payload)
     if pid.lower() == PID_MODBUS_WATER_METER:
         return _normalize_modbus_water_meter_state(payload)
     if pid.lower() == PID_MODBUS_ELECTRICITY_METER:
@@ -1068,6 +1085,20 @@ def _normalize_frequency_converter_state(payload: dict[str, Any]) -> dict[str, i
             continue
         if isinstance(raw, int) and not isinstance(raw, bool) and 0 <= raw <= 255:
             values[key] = raw
+    return values
+
+
+def _normalize_valve_state(payload: dict[str, Any]) -> dict[str, int | float | str]:
+    """Normalize the documented Modbus valve profile."""
+    values: dict[str, int | float | str] = {}
+    for key in (VALVE_OPENING_FIELD, VALVE_OPENING_SETPOINT_FIELD):
+        raw = _number(payload.get(key))
+        if raw is not None and float(raw).is_integer() and 0 <= raw <= 100:
+            values[key] = int(raw)
+    address = payload.get("address")
+    if isinstance(address, int) and not isinstance(address, bool) and 0 <= address <= 65_535:
+        values["address"] = address
+    _normalize_modbus_diagnostics(payload, values)
     return values
 
 

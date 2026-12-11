@@ -97,6 +97,18 @@ the select only after the boiler confirms that value.
 Both boiler profiles were implemented from the device definitions without
 hardware verification. Missing, boolean, and out-of-range values stay unknown.
 
+PID `0000000000000000000000000b160100` Modbus valves expose:
+
+- a read-only opening from 0 to 100%;
+- a confirmed opening setpoint from 0 to 100% in 1% steps;
+- Modbus address, device name, and Modbus read/write results as disabled
+  diagnostics.
+
+Home Assistant updates the setpoint only after the valve confirms the requested
+whole-number percentage. Values outside 0-100, non-integers, and booleans stay
+unknown and are rejected before any network write. This profile was implemented
+from the device definition without hardware verification.
+
 PID `000000000000000000000000f7140100` Modbus frequency converters expose:
 
 - confirmed power (`pwr`) and enable (`Whetherenable`) switches;

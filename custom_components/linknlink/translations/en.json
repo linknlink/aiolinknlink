@@ -16,6 +16,7 @@
   },
   "entity": {
     "sensor": {
+      "valve_opening": {"name": "Opening"},
       "temperature": {"name": "Temperature"},
       "humidity": {"name": "Humidity"},
       "illuminance": {"name": "Illuminance"},
@@ -190,6 +191,7 @@
     },
     "number": {
       "voltage_output": {"name": "Voltage output"},
+      "valve_opening_setpoint": {"name": "Opening setpoint"},
       "frequency_setpoint": {"name": "Frequency setpoint"},
       "maximum_speed": {"name": "Maximum speed"},
       "minimum_speed": {"name": "Minimum speed"},

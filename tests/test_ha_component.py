@@ -39,6 +39,7 @@ from aiolinknlink import (  # noqa: E402
     PID_MODBUS_ELECTRICITY_METER,
     PID_MODBUS_FREQUENCY_CONVERTER,
     PID_MODBUS_MULTI_SENSOR,
+    PID_MODBUS_VALVE,
     PID_MODBUS_WATER_METER,
     PID_SINGLE_CHANNEL_LIGHT_SWITCH,
     PID_SMART_BREAKER,
@@ -84,6 +85,7 @@ from custom_components.linknlink.number import (  # noqa: E402
     FREQUENCY_CONVERTER_NUMBERS,
     IbgDtuVoltageOutput,
     IbgFrequencyConverterNumber,
+    IbgValveOpeningSetpoint,
 )
 from custom_components.linknlink.select import (  # noqa: E402
     DTU_ANALOG_MODE_SELECTS,
@@ -110,6 +112,7 @@ from custom_components.linknlink.sensor import (  # noqa: E402
     SENSORS_BY_PID,
     SMART_BREAKER_SENSORS,
     SR3_SENSORS,
+    VALVE_SENSORS,
     IbgDtuAnalogInputSensor,
     IbgSensor,
 )
@@ -882,6 +885,18 @@ async def test_frequency_converter_entities_send_documented_commands() -> None:
         await select.async_select_option("hold")
 
 
+@pytest.mark.asyncio
+async def test_valve_opening_setpoint_sends_documented_command() -> None:
+    device = IbgSubDevice("00112233445500000b16010000000000", PID_MODBUS_VALVE, "Valve", True)
+    coordinator = object.__new__(IbgDataUpdateCoordinator)
+    coordinator.data = IbgCoordinatorData((device,), {device.did: {"opening_degreeset": 20}})
+    coordinator.async_set_subdevice_state = AsyncMock()
+
+    number = IbgValveOpeningSetpoint(coordinator, device.did)
+    await number.async_set_native_value(55)
+    coordinator.async_set_subdevice_state.assert_awaited_once_with(device.did, {"opening_degreeset": 55})
+
+
 def test_entity_catalogs_are_pid_specific() -> None:
     assert len(BOX7_SWITCHES) == 7
     assert len(BOX7_SENSORS) == 12
@@ -928,6 +943,15 @@ def test_entity_catalogs_are_pid_specific() -> None:
     assert len(FREQUENCY_CONVERTER_SWITCHES) == 2
     assert len(FREQUENCY_CONVERTER_SELECTS) == 3
     assert len(FREQUENCY_CONVERTER_NUMBERS) == 3
+    assert SENSORS_BY_PID[PID_MODBUS_VALVE] == VALVE_SENSORS
+    assert len(VALVE_SENSORS) == 5
+    assert [description.key for description in VALVE_SENSORS] == [
+        "opening_degree",
+        "address",
+        "devicename",
+        "modbusreadresult",
+        "modbuswriteresult",
+    ]
     assert SWITCHES_BY_PID[PID_MODBUS_FREQUENCY_CONVERTER] == FREQUENCY_CONVERTER_SWITCHES
     assert len(GAS_BOILER_RESET_BUTTONS) == 2
     assert [description.key for description in GAS_BOILER_RESET_BUTTONS] == ["vb_on", "vb_off"]
@@ -1052,6 +1076,8 @@ def test_entity_translations_cover_parameter_derived_names() -> None:
         assert all(description.translation_key in sensor_names for description in FREQUENCY_CONVERTER_SENSORS)
         assert all(description.translation_key in switch_names for description in FREQUENCY_CONVERTER_SWITCHES)
         assert all(description.translation_key in number_names for description in FREQUENCY_CONVERTER_NUMBERS)
+        assert all(description.translation_key in sensor_names for description in VALVE_SENSORS)
+        assert "valve_opening_setpoint" in number_names
         assert all(description.translation_key in select_names for description, _values in FREQUENCY_CONVERTER_SELECTS)
         assert set(select_names["frequency_converter_pump_type"]["state"]) == {
             "unclassified",

@@ -28,6 +28,9 @@
       "temperature": {
         "name": "Temperature"
       },
+      "valve_opening": {
+        "name": "Opening"
+      },
       "humidity": {
         "name": "Humidity"
       },
@@ -441,6 +444,9 @@
     "number": {
       "voltage_output": {
         "name": "Voltage output"
+      },
+      "valve_opening_setpoint": {
+        "name": "Opening setpoint"
       },
       "frequency_setpoint": {
         "name": "Frequency setpoint"

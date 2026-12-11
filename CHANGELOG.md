@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Add PID `0b160100` Modbus valves with a confirmed 0-100% opening setpoint
+  and a read-only opening sensor. Address, device name, and Modbus results
+  are disabled diagnostics. The profile has not been verified on hardware.
+
 - Add PID `f7140100` Modbus frequency converters with confirmed power, enable,
   mode, frequency, and speed-limit controls, plus electrical, flow, and status
   sensors. The profile has not been verified on hardware.

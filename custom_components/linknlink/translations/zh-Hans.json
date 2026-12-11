@@ -16,6 +16,7 @@
   },
   "entity": {
     "sensor": {
+      "valve_opening": {"name": "开合度"},
       "temperature": {"name": "温度"},
       "humidity": {"name": "湿度"},
       "illuminance": {"name": "照度"},
@@ -190,6 +191,7 @@
     },
     "number": {
       "voltage_output": {"name": "电压输出"},
+      "valve_opening_setpoint": {"name": "开合度设定"},
       "frequency_setpoint": {"name": "频率设置"},
       "maximum_speed": {"name": "最大转速"},
       "minimum_speed": {"name": "最小转速"},
