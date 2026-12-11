@@ -21,6 +21,8 @@ SUBDEVICE_MODELS = {
     "00000000000000000000000093150100": "Modbus air conditioner",
     "0000000000000000000000000f160100": "Modbus multifunction sensor",
     "000000000000000000000000ff140100": "Modbus air quality sensor",
+    "00000000000000000000000035160100": "Gas hot-water boiler with reset",
+    "00000000000000000000000023160100": "Gas hot-water boiler",
     "00000000000000000000000034150100": "Modbus water meter",
     "000000000000000000000000ed140100": "Modbus electricity meter",
     "000000000000000000000000d10f0100": "DLT645 electricity meter",

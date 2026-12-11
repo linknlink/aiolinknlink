@@ -97,7 +97,23 @@
         "name": "设备类型",
         "state": {"water_cooled": "水机", "vrv": "VRV"}
       },
-      "firmware_version": {"name": "固件版本"}
+      "firmware_version": {"name": "固件版本"},
+      "running_state": {
+        "name": "运行状态",
+        "state": {"stopped": "停止", "running": "运行"}
+      },
+      "unit_fault": {"name": "机组故障"},
+      "medium_temperature": {"name": "介质温度"},
+      "supply_temperature": {"name": "供水温度"},
+      "return_temperature": {"name": "回水温度"},
+      "power_on_time": {"name": "开机时间"},
+      "pressure": {"name": "压力"},
+      "set_temperature": {"name": "设定温度"},
+      "burner_time": {"name": "燃烧时间"},
+      "overtemperature_fault": {"name": "超温故障"},
+      "overpressure_fault": {"name": "超压故障"},
+      "burner_fault": {"name": "燃烧器故障"},
+      "device_name": {"name": "设备名称"}
     },
     "binary_sensor": {
       "occupancy": {"name": "人体感应"},
@@ -204,7 +220,15 @@
       "analog_input_3_mode": {
         "name": "模拟量输入3模式",
         "state": {"current": "电流", "voltage": "电压"}
+      },
+      "gas_boiler_start_state": {
+        "name": "启停",
+        "state": {"start": "启动", "stop": "停止"}
       }
+    },
+    "button": {
+      "gas_boiler_start": {"name": "开"},
+      "gas_boiler_stop": {"name": "关"}
     }
   }
 }

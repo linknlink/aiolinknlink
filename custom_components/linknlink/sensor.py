@@ -18,8 +18,10 @@ from homeassistant.const import (
     UnitOfFrequency,
     UnitOfLength,
     UnitOfPower,
+    UnitOfPressure,
     UnitOfReactivePower,
     UnitOfTemperature,
+    UnitOfTime,
     UnitOfVolume,
     UnitOfVolumeFlowRate,
 )
@@ -35,6 +37,8 @@ from aiolinknlink import (
     PID_EMOTION,
     PID_ESENSOR_2000_GEN1,
     PID_ESENSOR_2000_GEN2,
+    PID_GAS_BOILER,
+    PID_GAS_BOILER_RESET,
     PID_MODBUS_AC,
     PID_MODBUS_AIR_QUALITY,
     PID_MODBUS_ELECTRICITY_METER,
@@ -363,6 +367,142 @@ MODBUS_AIR_QUALITY_SENSORS = (
         icon="mdi:numeric",
     ),
 )
+
+
+_MODBUS_RESULT_SENSORS = (
+    SensorEntityDescription(
+        key="modbusreadresult",
+        name="Modbus read result",
+        translation_key="modbus_read_result",
+        device_class=SensorDeviceClass.ENUM,
+        options=["success", "failure", "partial_success"],
+        entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
+    ),
+    SensorEntityDescription(
+        key="modbuswriteresult",
+        name="Modbus write result",
+        translation_key="modbus_write_result",
+        device_class=SensorDeviceClass.ENUM,
+        options=["success", "failure", "partial_success"],
+        entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
+    ),
+)
+_DEVICE_NAME_SENSOR = SensorEntityDescription(
+    key="devicename",
+    name="Device name",
+    translation_key="device_name",
+    entity_category=EntityCategory.DIAGNOSTIC,
+    entity_registry_enabled_default=False,
+    icon="mdi:rename",
+)
+
+def _gas_boiler_sensors() -> tuple[SensorEntityDescription, ...]:
+    """Shared measurements for both documented gas hot-water boilers."""
+    return (
+        SensorEntityDescription(
+            key="runningstate",
+            name="Running state",
+            translation_key="running_state",
+            device_class=SensorDeviceClass.ENUM,
+            options=["stopped", "running"],
+            icon="mdi:radiator",
+        ),
+        SensorEntityDescription(
+            key="errcode",
+            name="Unit fault",
+            translation_key="unit_fault",
+            entity_category=EntityCategory.DIAGNOSTIC,
+            icon="mdi:alert",
+        ),
+        SensorEntityDescription(
+            key="temp1",
+            name="Medium temperature",
+            translation_key="medium_temperature",
+            device_class=SensorDeviceClass.TEMPERATURE,
+            native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+            state_class=SensorStateClass.MEASUREMENT,
+        ),
+        SensorEntityDescription(
+            key="outtemp1",
+            name="Supply temperature",
+            translation_key="supply_temperature",
+            device_class=SensorDeviceClass.TEMPERATURE,
+            native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+            state_class=SensorStateClass.MEASUREMENT,
+        ),
+        SensorEntityDescription(
+            key="intemp1",
+            name="Return temperature",
+            translation_key="return_temperature",
+            device_class=SensorDeviceClass.TEMPERATURE,
+            native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+            state_class=SensorStateClass.MEASUREMENT,
+        ),
+        SensorEntityDescription(
+            key="time1",
+            name="Power-on time",
+            translation_key="power_on_time",
+            device_class=SensorDeviceClass.DURATION,
+            native_unit_of_measurement=UnitOfTime.HOURS,
+            state_class=SensorStateClass.TOTAL_INCREASING,
+            icon="mdi:timer-outline",
+        ),
+        SensorEntityDescription(
+            key="pressure1",
+            name="Pressure",
+            translation_key="pressure",
+            device_class=SensorDeviceClass.PRESSURE,
+            native_unit_of_measurement=UnitOfPressure.KPA,
+            state_class=SensorStateClass.MEASUREMENT,
+        ),
+        SensorEntityDescription(
+            key="temp2",
+            name="Set temperature",
+            translation_key="set_temperature",
+            device_class=SensorDeviceClass.TEMPERATURE,
+            native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+            state_class=SensorStateClass.MEASUREMENT,
+            entity_category=EntityCategory.DIAGNOSTIC,
+        ),
+        SensorEntityDescription(
+            key="time2",
+            name="Burner time",
+            translation_key="burner_time",
+            device_class=SensorDeviceClass.DURATION,
+            native_unit_of_measurement=UnitOfTime.HOURS,
+            state_class=SensorStateClass.TOTAL_INCREASING,
+            icon="mdi:fire",
+        ),
+        SensorEntityDescription(
+            key="errcode1",
+            name="Overtemperature fault",
+            translation_key="overtemperature_fault",
+            entity_category=EntityCategory.DIAGNOSTIC,
+            icon="mdi:thermometer-alert",
+        ),
+        SensorEntityDescription(
+            key="errcode2",
+            name="Overpressure fault",
+            translation_key="overpressure_fault",
+            entity_category=EntityCategory.DIAGNOSTIC,
+            icon="mdi:gauge-empty",
+        ),
+        SensorEntityDescription(
+            key="errcode3",
+            name="Burner fault",
+            translation_key="burner_fault",
+            entity_category=EntityCategory.DIAGNOSTIC,
+            icon="mdi:fire-alert",
+        ),
+        _DEVICE_NAME_SENSOR,
+        *_MODBUS_RESULT_SENSORS,
+    )
+
+
+GAS_BOILER_RESET_SENSORS = _gas_boiler_sensors()
+GAS_BOILER_SENSORS = _gas_boiler_sensors()
 
 MODBUS_WATER_SENSORS = (
     SensorEntityDescription(
@@ -765,6 +905,8 @@ SENSORS_BY_PID = {
     PID_MODBUS_AC: MODBUS_AC_SENSORS,
     PID_MODBUS_MULTI_SENSOR: MODBUS_MULTI_SENSORS,
     PID_MODBUS_AIR_QUALITY: MODBUS_AIR_QUALITY_SENSORS,
+    PID_GAS_BOILER_RESET: GAS_BOILER_RESET_SENSORS,
+    PID_GAS_BOILER: GAS_BOILER_SENSORS,
     PID_MODBUS_WATER_METER: MODBUS_WATER_SENSORS,
     PID_MODBUS_ELECTRICITY_METER: MODBUS_ELECTRICITY_METER_SENSORS,
     PID_SMART_BREAKER: SMART_BREAKER_SENSORS,

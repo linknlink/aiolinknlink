@@ -257,6 +257,49 @@
       },
       "firmware_version": {
         "name": "Firmware version"
+      },
+      "running_state": {
+        "name": "Running state",
+        "state": {
+          "stopped": "Stopped",
+          "running": "Running"
+        }
+      },
+      "unit_fault": {
+        "name": "Unit fault"
+      },
+      "medium_temperature": {
+        "name": "Medium temperature"
+      },
+      "supply_temperature": {
+        "name": "Supply temperature"
+      },
+      "return_temperature": {
+        "name": "Return temperature"
+      },
+      "power_on_time": {
+        "name": "Power-on time"
+      },
+      "pressure": {
+        "name": "Pressure"
+      },
+      "set_temperature": {
+        "name": "Set temperature"
+      },
+      "burner_time": {
+        "name": "Burner time"
+      },
+      "overtemperature_fault": {
+        "name": "Overtemperature fault"
+      },
+      "overpressure_fault": {
+        "name": "Overpressure fault"
+      },
+      "burner_fault": {
+        "name": "Burner fault"
+      },
+      "device_name": {
+        "name": "Device name"
       }
     },
     "binary_sensor": {
@@ -461,6 +504,21 @@
       "analog_input_3_mode": {
         "name": "Analog input 3 mode",
         "state": {"current": "Current", "voltage": "Voltage"}
+      },
+      "gas_boiler_start_state": {
+        "name": "Start/stop",
+        "state": {
+          "start": "Start",
+          "stop": "Stop"
+        }
+      }
+    },
+    "button": {
+      "gas_boiler_start": {
+        "name": "Start"
+      },
+      "gas_boiler_stop": {
+        "name": "Stop"
       }
     }
   }

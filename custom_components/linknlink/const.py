@@ -26,6 +26,7 @@ PLATFORMS = (
     Platform.SENSOR,
     Platform.BINARY_SENSOR,
     Platform.EVENT,
+    Platform.BUTTON,
     Platform.SWITCH,
     Platform.NUMBER,
     Platform.SELECT,

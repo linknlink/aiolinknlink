@@ -32,6 +32,8 @@ from aiolinknlink import (  # noqa: E402
     PID_ESENSOR_2000,
     PID_ESENSOR_2000_GEN1,
     PID_ESENSOR_2000_GEN2,
+    PID_GAS_BOILER,
+    PID_GAS_BOILER_RESET,
     PID_MODBUS_AC,
     PID_MODBUS_AIR_QUALITY,
     PID_MODBUS_ELECTRICITY_METER,
@@ -57,6 +59,7 @@ from custom_components.linknlink.binary_sensor import (  # noqa: E402
     SR3_BINARY_SENSORS,
     IbgBinarySensor,
 )
+from custom_components.linknlink.button import GAS_BOILER_RESET_BUTTONS, IbgMomentaryButton  # noqa: E402
 from custom_components.linknlink.climate import (  # noqa: E402
     IbgEac1Climate,
     IbgModbusClimate,
@@ -77,7 +80,11 @@ from custom_components.linknlink.event import (  # noqa: E402
     IbgSceneKeyEvent,
 )
 from custom_components.linknlink.number import IbgDtuVoltageOutput  # noqa: E402
-from custom_components.linknlink.select import DTU_ANALOG_MODE_SELECTS, IbgDtuAnalogModeSelect  # noqa: E402
+from custom_components.linknlink.select import (  # noqa: E402
+    DTU_ANALOG_MODE_SELECTS,
+    IbgDtuAnalogModeSelect,
+    IbgGasBoilerStartSelect,
+)
 from custom_components.linknlink.sensor import (  # noqa: E402
     BOX7_SENSORS,
     DLT645_ELECTRICITY_METER_SENSORS,
@@ -85,6 +92,8 @@ from custom_components.linknlink.sensor import (  # noqa: E402
     DTU_ELECTRICAL_SENSORS,
     EAC1_SENSORS,
     ESENSOR_2000_GEN1_SENSORS,
+    GAS_BOILER_RESET_SENSORS,
+    GAS_BOILER_SENSORS,
     MODBUS_AC_SENSORS,
     MODBUS_AIR_QUALITY_SENSORS,
     MODBUS_ELECTRICITY_METER_SENSORS,
@@ -819,6 +828,26 @@ async def test_eac1_entities_map_state_and_use_confirmed_controls() -> None:
         await climate.async_set_hvac_mode(HVACMode.DRY)
 
 
+@pytest.mark.asyncio
+async def test_gas_boiler_controls_send_documented_commands() -> None:
+    reset = IbgSubDevice("00112233445500003516010000000000", PID_GAS_BOILER_RESET, "Reset boiler", True)
+    boiler = IbgSubDevice("00112233445500002316010000000000", PID_GAS_BOILER, "Boiler", True)
+    coordinator = object.__new__(IbgDataUpdateCoordinator)
+    coordinator.data = IbgCoordinatorData((reset, boiler), {})
+    coordinator.async_set_subdevice_state = AsyncMock()
+
+    start = IbgMomentaryButton(coordinator, reset.did, GAS_BOILER_RESET_BUTTONS[0])
+    await start.async_press()
+    coordinator.async_set_subdevice_state.assert_awaited_once_with(reset.did, {"vb_on": 1})
+
+    select = IbgGasBoilerStartSelect(coordinator, boiler.did)
+    coordinator.async_set_subdevice_state.reset_mock()
+    await select.async_select_option("stop")
+    coordinator.async_set_subdevice_state.assert_awaited_once_with(boiler.did, {"startstate": 1})
+    with pytest.raises(ValueError, match="unsupported gas boiler"):
+        await select.async_select_option("hold")
+
+
 def test_entity_catalogs_are_pid_specific() -> None:
     assert len(BOX7_SWITCHES) == 7
     assert len(BOX7_SENSORS) == 12
@@ -858,6 +887,11 @@ def test_entity_catalogs_are_pid_specific() -> None:
     assert SENSORS_BY_PID[PID_MODBUS_AC] == MODBUS_AC_SENSORS
     assert SENSORS_BY_PID[PID_MODBUS_MULTI_SENSOR] == MODBUS_MULTI_SENSORS
     assert SENSORS_BY_PID[PID_MODBUS_AIR_QUALITY] == MODBUS_AIR_QUALITY_SENSORS
+    assert SENSORS_BY_PID[PID_GAS_BOILER_RESET] == GAS_BOILER_RESET_SENSORS
+    assert SENSORS_BY_PID[PID_GAS_BOILER] == GAS_BOILER_SENSORS
+    assert len(GAS_BOILER_RESET_BUTTONS) == 2
+    assert [description.key for description in GAS_BOILER_RESET_BUTTONS] == ["vb_on", "vb_off"]
+    assert IbgGasBoilerStartSelect.entity_description.key == "startstate"
     assert SENSORS_BY_PID[PID_MODBUS_WATER_METER] == MODBUS_WATER_SENSORS
     assert SENSORS_BY_PID[PID_MODBUS_ELECTRICITY_METER] == MODBUS_ELECTRICITY_METER_SENSORS
     assert SENSORS_BY_PID[PID_SMART_BREAKER] == SMART_BREAKER_SENSORS
@@ -963,6 +997,7 @@ def test_entity_translations_cover_parameter_derived_names() -> None:
         binary_sensor_names = catalog["entity"]["binary_sensor"]
         number_names = catalog["entity"]["number"]
         select_names = catalog["entity"]["select"]
+        button_names = catalog["entity"]["button"]
         switch_names = catalog["entity"]["switch"]
         climate_names = catalog["entity"]["climate"]
         event_names = catalog["entity"]["event"]
@@ -970,6 +1005,11 @@ def test_entity_translations_cover_parameter_derived_names() -> None:
         assert all(description.translation_key in sensor_names for description in DTU_ANALOG_INPUTS)
         assert all(description.translation_key in sensor_names for description in MODBUS_MULTI_SENSORS)
         assert all(description.translation_key in sensor_names for description in MODBUS_AIR_QUALITY_SENSORS)
+        assert all(description.translation_key in sensor_names for description in GAS_BOILER_SENSORS)
+        assert all(description.translation_key in button_names for description in GAS_BOILER_RESET_BUTTONS)
+        assert "gas_boiler_start_state" in select_names
+        assert set(select_names["gas_boiler_start_state"]["state"]) == {"start", "stop"}
+        assert set(sensor_names["running_state"]["state"]) == {"stopped", "running"}
         assert all(description.translation_key in sensor_names for description in MODBUS_WATER_SENSORS)
         assert all(description.translation_key in sensor_names for description in MODBUS_ELECTRICITY_METER_SENSORS)
         assert all(description.translation_key in sensor_names for description in DLT645_ELECTRICITY_METER_SENSORS)

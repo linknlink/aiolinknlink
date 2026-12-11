@@ -21,6 +21,8 @@ PID_DTU = "0000000000000000000000000b150100"
 PID_MODBUS_AC = "00000000000000000000000093150100"
 PID_MODBUS_MULTI_SENSOR = "0000000000000000000000000f160100"
 PID_MODBUS_AIR_QUALITY = "000000000000000000000000ff140100"
+PID_GAS_BOILER_RESET = "00000000000000000000000035160100"
+PID_GAS_BOILER = "00000000000000000000000023160100"
 PID_MODBUS_WATER_METER = "00000000000000000000000034150100"
 PID_MODBUS_ELECTRICITY_METER = "000000000000000000000000ed140100"
 PID_DLT645_ELECTRICITY_METER = "000000000000000000000000d10f0100"
@@ -42,6 +44,8 @@ SUPPORTED_SUBDEVICE_PIDS = frozenset(
         PID_MODBUS_AC,
         PID_MODBUS_MULTI_SENSOR,
         PID_MODBUS_AIR_QUALITY,
+        PID_GAS_BOILER_RESET,
+        PID_GAS_BOILER,
         PID_MODBUS_WATER_METER,
         PID_MODBUS_ELECTRICITY_METER,
         PID_DLT645_ELECTRICITY_METER,
@@ -133,6 +137,13 @@ EAC1_WRITABLE_FIELDS = frozenset(
         EAC1_KEY_LOCK_FIELD,
     }
 )
+GAS_BOILER_RESET_ON_FIELD = "vb_on"
+GAS_BOILER_RESET_OFF_FIELD = "vb_off"
+GAS_BOILER_RESET_WRITABLE_FIELDS = frozenset({GAS_BOILER_RESET_ON_FIELD, GAS_BOILER_RESET_OFF_FIELD})
+GAS_BOILER_START_FIELD = "startstate"
+GAS_BOILER_START_WRITABLE_FIELDS = frozenset({GAS_BOILER_START_FIELD})
+GAS_BOILER_RUNNING_FIELD = "runningstate"
+MODBUS_RESULT_STATES = {0: "success", 1: "failure", 2: "partial_success"}
 DEFAULT_TIMEOUT = 5.0
 DEFAULT_AUTH_TIMEOUT = 10.0
 PAGE_SIZE = 10
@@ -378,6 +389,8 @@ class IbgClient:
             PID_MODBUS_AC,
             PID_WATER_AC_PANEL,
             PID_EAC1_PANEL,
+            PID_GAS_BOILER_RESET,
+            PID_GAS_BOILER,
         }:
             raise IbgProtocolError(f"unsupported writable iBG subdevice PID: {device.pid}")
         if not device.online:
@@ -402,6 +415,10 @@ class IbgClient:
             writable_fields = MODBUS_AC_WRITABLE_FIELDS
         elif pid == PID_WATER_AC_PANEL:
             writable_fields = WATER_AC_PANEL_WRITABLE_FIELDS
+        elif pid == PID_GAS_BOILER_RESET:
+            writable_fields = GAS_BOILER_RESET_WRITABLE_FIELDS
+        elif pid == PID_GAS_BOILER:
+            writable_fields = GAS_BOILER_START_WRITABLE_FIELDS
         else:
             writable_fields = EAC1_WRITABLE_FIELDS
         invalid_fields = set(changes) - writable_fields
@@ -456,6 +473,17 @@ class IbgClient:
                 request_values[key] = integer
                 expected_values[key] = integer
                 continue
+            if key in GAS_BOILER_RESET_WRITABLE_FIELDS:
+                if not isinstance(value, int) or isinstance(value, bool) or value != 1:
+                    raise IbgProtocolError("gas boiler reset commands only accept enable (1)")
+                request_values[key] = value
+                continue
+            if key == GAS_BOILER_START_FIELD:
+                if not isinstance(value, int) or isinstance(value, bool) or value not in {0, 1}:
+                    raise IbgProtocolError("gas boiler start state must be 0 (start) or 1 (stop)")
+                request_values[key] = value
+                expected_values[key] = value
+                continue
             if key in DTU_ANALOG_MODE_FIELDS:
                 if not isinstance(value, int) or isinstance(value, bool) or value not in {0, 1}:
                     raise IbgProtocolError("DTU analog input mode must be 0 (current) or 1 (voltage)")
@@ -492,6 +520,13 @@ class IbgClient:
             if write_result not in (None, "success"):
                 raise IbgProtocolError("iBG smart breaker write was not successful")
             expected_values = {}
+        if pid == PID_GAS_BOILER_RESET and request_values.keys() & GAS_BOILER_RESET_WRITABLE_FIELDS:
+            # vb_on / vb_off are momentary enable pulses. The device does not
+            # retain them as a readable state, so the Modbus write result is
+            # the confirmation.
+            write_result = values.get("modbuswriteresult")
+            if write_result not in (None, "success"):
+                raise IbgProtocolError("iBG gas boiler command was not successful")
         for key, expected in expected_values.items():
             confirmed = values.get(key)
             if (isinstance(expected, bool) and confirmed is not expected) or (
@@ -564,6 +599,10 @@ def normalize_subdevice_state(pid: str, payload: dict[str, Any]) -> dict[str, An
         return _normalize_modbus_multi_sensor_state(payload)
     if pid.lower() == PID_MODBUS_AIR_QUALITY:
         return _normalize_modbus_air_quality_state(payload)
+    if pid.lower() == PID_GAS_BOILER_RESET:
+        return _normalize_gas_boiler_reset_state(payload)
+    if pid.lower() == PID_GAS_BOILER:
+        return _normalize_gas_boiler_state(payload)
     if pid.lower() == PID_MODBUS_WATER_METER:
         return _normalize_modbus_water_meter_state(payload)
     if pid.lower() == PID_MODBUS_ELECTRICITY_METER:
@@ -853,6 +892,68 @@ def _normalize_modbus_air_quality_state(payload: dict[str, Any]) -> dict[str, in
     if isinstance(address, int) and not isinstance(address, bool) and 0 <= address <= 255:
         values["address"] = address
     return values
+
+
+
+def _normalize_gas_boiler_reset_state(payload: dict[str, Any]) -> dict[str, int | float | str]:
+    """Normalize the documented gas hot-water boiler with momentary reset commands."""
+    return _normalize_gas_boiler_common_state(payload, medium_temperature_maximum=1000)
+
+
+def _normalize_gas_boiler_state(payload: dict[str, Any]) -> dict[str, int | float | str]:
+    """Normalize the documented gas hot-water boiler start/stop profile."""
+    values = _normalize_gas_boiler_common_state(payload, medium_temperature_maximum=10_000)
+    start = payload.get(GAS_BOILER_START_FIELD)
+    if isinstance(start, int) and not isinstance(start, bool) and start in {0, 1}:
+        values[GAS_BOILER_START_FIELD] = start
+    return values
+
+
+def _normalize_gas_boiler_common_state(
+    payload: dict[str, Any],
+    *,
+    medium_temperature_maximum: int,
+) -> dict[str, int | float | str]:
+    """Normalize shared gas-boiler measurements and diagnostics."""
+    values: dict[str, int | float | str] = {}
+    running = payload.get(GAS_BOILER_RUNNING_FIELD)
+    if isinstance(running, int) and not isinstance(running, bool) and running in {0, 1}:
+        values[GAS_BOILER_RUNNING_FIELD] = "stopped" if running == 0 else "running"
+
+    scaled_fields = {
+        "temp1": (0, medium_temperature_maximum, 10),
+        "outtemp1": (-2000, 2000, 10),
+        "intemp1": (-2000, 2000, 10),
+        "time1": (0, 65_535, 1),
+        "time2": (0, 65_535, 1),
+        "pressure1": (-65_535, 65_535, 10),
+        "temp2": (0, 10_000, 10),
+    }
+    for key, (minimum, maximum, divisor) in scaled_fields.items():
+        raw = _number(payload.get(key))
+        if raw is not None and minimum <= raw <= maximum:
+            values[key] = raw / divisor
+
+    for key in ("errcode", "errcode1", "errcode2", "errcode3"):
+        raw = payload.get(key)
+        if isinstance(raw, int) and not isinstance(raw, bool) and 0 <= raw <= 65_535:
+            values[key] = raw
+
+    _normalize_modbus_diagnostics(payload, values)
+    return values
+
+
+def _normalize_modbus_diagnostics(payload: dict[str, Any], values: dict[str, int | float | str]) -> None:
+    """Copy reviewed Modbus result and device-name diagnostics."""
+    for key in ("modbusreadresult", "modbuswriteresult"):
+        raw = payload.get(key)
+        if isinstance(raw, int) and not isinstance(raw, bool) and raw in MODBUS_RESULT_STATES:
+            values[key] = MODBUS_RESULT_STATES[raw]
+    name = payload.get("devicename")
+    if isinstance(name, str):
+        text = name.strip()
+        if text:
+            values["devicename"] = text
 
 
 def _normalize_modbus_water_meter_state(payload: dict[str, Any]) -> dict[str, int | float | bool]:

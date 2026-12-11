@@ -15,6 +15,8 @@ from aiolinknlink import (
     PID_ESENSOR_2000,
     PID_ESENSOR_2000_GEN1,
     PID_ESENSOR_2000_GEN2,
+    PID_GAS_BOILER,
+    PID_GAS_BOILER_RESET,
     PID_MODBUS_AC,
     PID_MODBUS_AIR_QUALITY,
     PID_MODBUS_ELECTRICITY_METER,
@@ -653,6 +655,171 @@ def test_modbus_air_quality_state_normalization_rejects_invalid_values() -> None
         == {}
     )
     assert normalize_subdevice_state(PID_MODBUS_AIR_QUALITY, {"pm25": 12, "CO2": None}) == {"pm25": 12.0}
+
+
+def test_gas_boiler_reset_state_normalization_uses_documented_scaling() -> None:
+    values = normalize_subdevice_state(
+        PID_GAS_BOILER_RESET,
+        {
+            "vb_on": 1,
+            "vb_off": 0,
+            "runningstate": 1,
+            "errcode": 0,
+            "temp1": 1000,
+            "outtemp1": -2000,
+            "intemp1": 2000,
+            "time1": 12,
+            "pressure1": -65535,
+            "temp2": 650,
+            "time2": 65535,
+            "errcode1": 1,
+            "errcode2": 2,
+            "errcode3": 3,
+            "devicename": " 1号锅炉 ",
+            "modbusreadresult": 2,
+            "modbuswriteresult": 0,
+            "password": "must-not-be-exposed",
+        },
+    )
+
+    assert values == {
+        "runningstate": "running",
+        "errcode": 0,
+        "temp1": 100.0,
+        "outtemp1": -200.0,
+        "intemp1": 200.0,
+        "time1": 12.0,
+        "pressure1": -6553.5,
+        "temp2": 65.0,
+        "time2": 65535.0,
+        "errcode1": 1,
+        "errcode2": 2,
+        "errcode3": 3,
+        "devicename": "1号锅炉",
+        "modbusreadresult": "partial_success",
+        "modbuswriteresult": "success",
+    }
+
+
+def test_gas_boiler_state_keeps_start_command_and_wider_medium_range() -> None:
+    values = normalize_subdevice_state(
+        PID_GAS_BOILER,
+        {"startstate": 0, "runningstate": 0, "temp1": 10000, "devicename": ""},
+    )
+
+    assert values == {"startstate": 0, "runningstate": "stopped", "temp1": 1000.0}
+    assert (
+        normalize_subdevice_state(
+            PID_GAS_BOILER_RESET,
+            {"temp1": 1001, "runningstate": True, "errcode": -1, "modbusreadresult": 3, "devicename": "   "},
+        )
+        == {}
+    )
+    assert normalize_subdevice_state(PID_GAS_BOILER, {"temp1": 10001, "startstate": 2}) == {}
+
+
+async def test_gas_boiler_reset_command_confirms_successful_write_without_retained_state() -> None:
+    device = IbgSubDevice("00112233445500003516010000000000", PID_GAS_BOILER_RESET, "Boiler", True)
+
+    async def exchange(
+        _ip: str,
+        _port: int,
+        packet: bytes,
+        _timeout: float,
+        _accept,
+    ) -> bytes:
+        _header, body = dna.parse_blc_packet(packet)
+        _aes, plain = dna.parse_blc_encrypted_payload(body, SESSION_KEY)
+        frame = gateway.parse_gateway_frame(plain)
+        assert frame.command_type == gateway.CMD_SET_STATUS
+        assert frame.payload == {"did": device.did, "vb_on": 1}
+        return _response_packet(
+            packet,
+            SESSION_KEY,
+            gateway.build_gateway_frame(
+                gateway.CMD_STATUS_RESPONSE,
+                {"did": device.did, "pid": PID_GAS_BOILER_RESET, "runningstate": 0, "modbuswriteresult": 0},
+            ),
+        )
+
+    state = await IbgClient().set_subdevice_state(
+        IbgSession(device=GATEWAY, session_key=SESSION_KEY),
+        device,
+        {"vb_on": 1},
+        exchange=exchange,
+    )
+
+    assert "vb_on" not in state.values
+    assert state.values["runningstate"] == "stopped"
+
+
+async def test_gas_boiler_reset_rejects_retained_or_failed_commands() -> None:
+    device = IbgSubDevice("00112233445500003516010000000000", PID_GAS_BOILER_RESET, "Boiler", True)
+    with pytest.raises(IbgProtocolError, match="only accept enable"):
+        await IbgClient().set_subdevice_state(
+            IbgSession(device=GATEWAY, session_key=SESSION_KEY),
+            device,
+            {"vb_off": 0},
+            exchange=_unused_exchange,
+        )
+
+    async def failed(_ip, _port, packet, _timeout, _accept):
+        return _response_packet(
+            packet,
+            SESSION_KEY,
+            gateway.build_gateway_frame(
+                gateway.CMD_STATUS_RESPONSE,
+                {"did": device.did, "pid": PID_GAS_BOILER_RESET, "modbuswriteresult": 1},
+            ),
+        )
+
+    with pytest.raises(IbgProtocolError, match="was not successful"):
+        await IbgClient().set_subdevice_state(
+            IbgSession(device=GATEWAY, session_key=SESSION_KEY),
+            device,
+            {"vb_off": 1},
+            exchange=failed,
+        )
+
+
+async def test_gas_boiler_start_state_is_confirmed() -> None:
+    device = IbgSubDevice("00112233445500002316010000000000", PID_GAS_BOILER, "Boiler", True)
+
+    async def exchange(_ip, _port, packet, _timeout, _accept):
+        _header, body = dna.parse_blc_packet(packet)
+        _aes, plain = dna.parse_blc_encrypted_payload(body, SESSION_KEY)
+        frame = gateway.parse_gateway_frame(plain)
+        assert frame.payload == {"did": device.did, "startstate": 1}
+        return _response_packet(
+            packet,
+            SESSION_KEY,
+            gateway.build_gateway_frame(
+                gateway.CMD_STATUS_RESPONSE,
+                {"did": device.did, "pid": PID_GAS_BOILER, "startstate": 1, "runningstate": 0},
+            ),
+        )
+
+    state = await IbgClient().set_subdevice_state(
+        IbgSession(device=GATEWAY, session_key=SESSION_KEY),
+        device,
+        {"startstate": 1},
+        exchange=exchange,
+    )
+
+    assert state.values["startstate"] == 1
+    assert state.values["runningstate"] == "stopped"
+
+    with pytest.raises(IbgProtocolError, match="start state"):
+        await IbgClient().set_subdevice_state(
+            IbgSession(device=GATEWAY, session_key=SESSION_KEY),
+            device,
+            {"startstate": 2},
+            exchange=_unused_exchange,
+        )
+
+
+async def _unused_exchange(*_args):
+    raise AssertionError("invalid commands must be rejected before the network call")
 
 
 def test_modbus_water_meter_state_normalization_uses_documented_scaling() -> None:

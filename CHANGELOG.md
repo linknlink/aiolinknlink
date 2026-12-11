@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Add PID `35160100` and `23160100` gas hot-water boilers. The reset profile
+  has momentary start and stop buttons; the other profile has a confirmed
+  start/stop select. Both expose running state, temperatures, hours, pressure,
+  and fault codes. Neither profile has been verified on hardware.
 - Add PID `ff140100` Modbus air-quality sensors for temperature, humidity,
   PM1, PM2.5, PM10, formaldehyde, VOC, carbon dioxide, and carbon monoxide.
   The Modbus address is a disabled diagnostic. The profile is read-only and

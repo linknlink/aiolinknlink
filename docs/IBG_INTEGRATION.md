@@ -75,6 +75,29 @@ hardware verification. Missing, boolean, and out-of-range values stay unknown;
 the integration does not invent a zero reading. Formaldehyde and VOC stay in
 the documented µg/m³ unit and are not converted from ppb.
 
+PID `00000000000000000000000035160100` gas hot-water boilers with reset expose:
+
+- momentary Start (`vb_on`) and Stop (`vb_off`) buttons that write enable (`1`);
+- running state as stopped (`0`) or running (`1`);
+- unit, overtemperature, overpressure, and burner fault codes;
+- medium, supply, return, and set temperatures divided by 10 and reported in °C;
+- power-on time and burner time in hours;
+- pressure divided by 10 and reported in kPa;
+- device name and Modbus read/write results as disabled diagnostics.
+
+The reset commands are pulses. Home Assistant accepts a press when the Modbus
+write result is successful or absent, and does not keep a button state. The
+medium-temperature raw range is 0-1000.
+
+PID `00000000000000000000000023160100` gas hot-water boilers expose the same
+measurements, with a medium-temperature raw range of 0-10000, plus one
+start/stop select. Start writes `0` and stop writes `1`. Home Assistant updates
+the select only after the boiler confirms that value.
+
+Both boiler profiles were implemented from the device definitions without
+hardware verification. Missing, boolean, and out-of-range values stay unknown.
+
+
 PID `00000000000000000000000034150100` Modbus water meters expose:
 
 - cumulative positive flow divided by 100 and reported in m³ with a

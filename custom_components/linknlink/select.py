@@ -7,7 +7,7 @@ from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
-from aiolinknlink import PID_DTU
+from aiolinknlink import PID_DTU, PID_GAS_BOILER
 
 from . import LinknLinkConfigEntry
 from .coordinator import (
@@ -34,6 +34,18 @@ DTU_ANALOG_MODE_SELECTS = tuple(
 )
 
 
+
+GAS_BOILER_START_OPTIONS = ("start", "stop")
+GAS_BOILER_START_TO_VALUE = {"start": 0, "stop": 1}
+GAS_BOILER_VALUE_TO_START = {value: option for option, value in GAS_BOILER_START_TO_VALUE.items()}
+GAS_BOILER_START_SELECT = SelectEntityDescription(
+    key="startstate",
+    name="Start/stop",
+    translation_key="gas_boiler_start_state",
+    options=list(GAS_BOILER_START_OPTIONS),
+    icon="mdi:power",
+)
+
 async def async_setup_entry(
     hass: HomeAssistant,
     entry: LinknLinkConfigEntry,
@@ -47,12 +59,18 @@ async def async_setup_entry(
         (EHomeDataUpdateCoordinator, EHubDataUpdateCoordinator, UltraDataUpdateCoordinator, EthsDataUpdateCoordinator),
     ):
         return
-    async_add_entities(
+    entities: list[SelectEntity] = [
         IbgDtuAnalogModeSelect(coordinator, device.did, description)
         for device in coordinator.data.subdevices
         if device.pid == PID_DTU
         for description in DTU_ANALOG_MODE_SELECTS
+    ]
+    entities.extend(
+        IbgGasBoilerStartSelect(coordinator, device.did)
+        for device in coordinator.data.subdevices
+        if device.pid == PID_GAS_BOILER
     )
+    async_add_entities(entities)
 
 
 class IbgDtuAnalogModeSelect(IbgCoordinatorEntity, SelectEntity):
@@ -78,4 +96,30 @@ class IbgDtuAnalogModeSelect(IbgCoordinatorEntity, SelectEntity):
             value = DTU_ANALOG_MODE_TO_VALUE[option]
         except KeyError as err:
             raise ValueError(f"unsupported DTU analog input mode: {option}") from err
+        await self.coordinator.async_set_subdevice_state(self.did, {self.key: value})
+
+
+class IbgGasBoilerStartSelect(IbgCoordinatorEntity, SelectEntity):
+    """Gas hot-water boiler start (0) or stop (1)."""
+
+    entity_description = GAS_BOILER_START_SELECT
+
+    def __init__(self, coordinator, did: str) -> None:
+        super().__init__(coordinator, did, GAS_BOILER_START_SELECT.key)
+        self.entity_description = GAS_BOILER_START_SELECT
+
+    @property
+    def current_option(self) -> str | None:
+        """Return the confirmed start or stop command."""
+        value = self._value()
+        if isinstance(value, bool) or not isinstance(value, int):
+            return None
+        return GAS_BOILER_VALUE_TO_START.get(value)
+
+    async def async_select_option(self, option: str) -> None:
+        """Set start or stop and wait for the boiler to confirm it."""
+        try:
+            value = GAS_BOILER_START_TO_VALUE[option]
+        except KeyError as err:
+            raise ValueError(f"unsupported gas boiler start state: {option}") from err
         await self.coordinator.async_set_subdevice_state(self.did, {self.key: value})
