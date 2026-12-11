@@ -17,6 +17,31 @@
   "entity": {
     "sensor": {
       "valve_opening": {"name": "开合度"},
+      "electric_valve_state": {
+        "name": "阀门状态",
+        "state": {"closed": "关", "open": "开", "partially_open": "部分开"}
+      },
+      "electric_valve_motor": {
+        "name": "电机状态",
+        "state": {"stopped": "停止", "rotating": "转动"}
+      },
+      "electric_valve_feedback": {
+        "name": "反馈类型",
+        "state": {"voltage": "电压反馈", "time": "时间反馈"}
+      },
+      "electric_valve_lock": {
+        "name": "锁定",
+        "state": {"locked": "锁定", "unlocked": "解锁"}
+      },
+      "electric_valve_lower_voltage": {"name": "电压下限"},
+      "electric_valve_upper_voltage": {"name": "电压上限"},
+      "electric_valve_travel_time": {"name": "行程时间"},
+      "electric_valve_calibration": {
+        "name": "校准",
+        "state": {"idle": "不动作", "calibrating": "校准", "success": "校准成功", "failure": "校准失败"}
+      },
+      "electric_valve_upper_opening": {"name": "开合度上限"},
+      "electric_valve_lower_opening": {"name": "开合度下限"},
       "pressure_measurement": {"name": "压力"},
       "temperature": {"name": "温度"},
       "humidity": {"name": "湿度"},

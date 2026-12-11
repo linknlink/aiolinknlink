@@ -12,6 +12,7 @@ from aiolinknlink import (
     PID_DLT645_ELECTRICITY_METER,
     PID_DTU,
     PID_EAC1_PANEL,
+    PID_ELECTRIC_VALVE_CONTROLLER,
     PID_ESENSOR_2000,
     PID_ESENSOR_2000_GEN1,
     PID_ESENSOR_2000_GEN2,
@@ -989,14 +990,20 @@ def test_modbus_occupancy_and_pressure_normalization() -> None:
 
 
 def test_modbus_occupancy_and_pressure_reject_invalid_values() -> None:
-    assert normalize_subdevice_state(
-        PID_MODBUS_OCCUPANCY,
-        {"humanDetected": 2, "address": 256, "devicename": " ", "modbusreadresult": 3},
-    ) == {}
-    assert normalize_subdevice_state(
-        PID_MODBUS_PRESSURE,
-        {"pressure": 32768, "address": True, "modbuswriteresult": False},
-    ) == {}
+    assert (
+        normalize_subdevice_state(
+            PID_MODBUS_OCCUPANCY,
+            {"humanDetected": 2, "address": 256, "devicename": " ", "modbusreadresult": 3},
+        )
+        == {}
+    )
+    assert (
+        normalize_subdevice_state(
+            PID_MODBUS_PRESSURE,
+            {"pressure": 32768, "address": True, "modbuswriteresult": False},
+        )
+        == {}
+    )
     assert normalize_subdevice_state(PID_MODBUS_PRESSURE, {"pressure": -32768}) == {"pressure": -3276.8}
 
 
@@ -1021,10 +1028,13 @@ def test_modbus_lighting_uses_feedback_state() -> None:
 
 
 def test_modbus_lighting_rejects_invalid_values() -> None:
-    assert normalize_subdevice_state(
-        PID_MODBUS_LIGHTING,
-        {"pwr": 1, "pwr_state": 2, "address": 256, "devicename": " ", "modbusreadresult": 3},
-    ) == {}
+    assert (
+        normalize_subdevice_state(
+            PID_MODBUS_LIGHTING,
+            {"pwr": 1, "pwr_state": 2, "address": 256, "devicename": " ", "modbusreadresult": 3},
+        )
+        == {}
+    )
 
 
 async def test_valve_state_normalization_uses_documented_range() -> None:
@@ -1112,6 +1122,129 @@ async def test_valve_set_state_encodes_and_confirms_opening() -> None:
 )
 async def test_valve_rejects_unsafe_requests(changes: dict[str, object], message: str) -> None:
     device = IbgSubDevice("00112233445500000b16010000000000", PID_MODBUS_VALVE, "Valve", True)
+    with pytest.raises(IbgProtocolError, match=message):
+        await IbgClient().set_subdevice_state(
+            IbgSession(device=GATEWAY, session_key=SESSION_KEY),
+            device,
+            changes,
+            exchange=_unused_exchange,
+        )
+
+
+def test_electric_valve_state_normalization_uses_documented_scaling() -> None:
+    assert normalize_subdevice_state(
+        PID_ELECTRIC_VALVE_CONTROLLER,
+        {
+            "valvepwr": 2,
+            "motostatus": 1,
+            "dataformat": 0,
+            "lock": 2,
+            "v2": 15,
+            "v1": 240,
+            "time1": 12000,
+            "opening_degree": 37,
+            "opening_degreeset": 40,
+            "voltage": 123,
+            "calibrationstatus": 2,
+            "opening_degree1set": 90,
+            "opening_degree2set": 10,
+            "address": 6,
+            "devicename": " valve 3 ",
+            "modbusreadresult": 0,
+            "modbuswriteresult": 1,
+        },
+    ) == {
+        "valvepwr": "partially_open",
+        "motostatus": "rotating",
+        "dataformat": "voltage",
+        "lock": "unlocked",
+        "v2": 1.5,
+        "v1": 24.0,
+        "time1": 12000,
+        "opening_degree": 37,
+        "opening_degreeset": 40,
+        "voltage": 12.3,
+        "calibrationstatus": "success",
+        "opening_degree1set": 90,
+        "opening_degree2set": 10,
+        "address": 6,
+        "devicename": "valve 3",
+        "modbusreadresult": "success",
+        "modbuswriteresult": "failure",
+    }
+
+
+def test_electric_valve_rejects_invalid_values() -> None:
+    assert (
+        normalize_subdevice_state(
+            PID_ELECTRIC_VALVE_CONTROLLER,
+            {
+                "valvepwr": 3,
+                "motostatus": True,
+                "lock": 0,
+                "v1": 256,
+                "time1": -1,
+                "opening_degree": 101,
+                "opening_degreeset": 10.5,
+                "voltage": False,
+                "calibrationstatus": 4,
+                "opening_degree1set": 101,
+                "address": 256,
+                "devicename": " ",
+                "modbusreadresult": 3,
+            },
+        )
+        == {}
+    )
+
+
+async def test_electric_valve_set_state_confirms_opening_setpoint() -> None:
+    device = IbgSubDevice("00112233445500000215010000000000", PID_ELECTRIC_VALVE_CONTROLLER, "Valve", True)
+
+    async def exchange(_ip, _port, packet, _timeout, _accept):
+        _header, body = dna.parse_blc_packet(packet)
+        _aes, plain = dna.parse_blc_encrypted_payload(body, SESSION_KEY)
+        frame = gateway.parse_gateway_frame(plain)
+        assert frame.payload == {"did": device.did, "opening_degreeset": 55}
+        return _response_packet(
+            packet,
+            SESSION_KEY,
+            gateway.build_gateway_frame(
+                gateway.CMD_STATUS_RESPONSE,
+                {
+                    "did": device.did,
+                    "pid": PID_ELECTRIC_VALVE_CONTROLLER,
+                    "opening_degree": 54,
+                    "opening_degreeset": 55,
+                },
+            ),
+        )
+
+    state = await IbgClient().set_subdevice_state(
+        IbgSession(device=GATEWAY, session_key=SESSION_KEY),
+        device,
+        {"opening_degreeset": 55},
+        exchange=exchange,
+    )
+
+    assert state.values["opening_degree"] == 54
+    assert state.values["opening_degreeset"] == 55
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("changes", "message"),
+    [
+        ({"opening_degreeset": 101}, "0 to 100"),
+        ({"opening_degreeset": 10.5}, "whole number"),
+        ({"valvepwr": 1}, "unsupported writable"),
+        ({"lock": 2}, "unsupported writable"),
+        ({"calibrationstatus": 1}, "unsupported writable"),
+        ({"opening_degree1set": 90}, "unsupported writable"),
+    ],
+)
+async def test_electric_valve_rejects_unsafe_requests(changes: dict[str, object], message: str) -> None:
+    device = IbgSubDevice("00112233445500000215010000000000", PID_ELECTRIC_VALVE_CONTROLLER, "Valve", True)
     with pytest.raises(IbgProtocolError, match=message):
         await IbgClient().set_subdevice_state(
             IbgSession(device=GATEWAY, session_key=SESSION_KEY),

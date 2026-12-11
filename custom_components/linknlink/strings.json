@@ -31,6 +31,59 @@
       "valve_opening": {
         "name": "Opening"
       },
+      "electric_valve_state": {
+        "name": "Valve state",
+        "state": {
+          "closed": "Closed",
+          "open": "Open",
+          "partially_open": "Partially open"
+        }
+      },
+      "electric_valve_motor": {
+        "name": "Motor",
+        "state": {
+          "stopped": "Stopped",
+          "rotating": "Rotating"
+        }
+      },
+      "electric_valve_feedback": {
+        "name": "Feedback type",
+        "state": {
+          "voltage": "Voltage",
+          "time": "Time"
+        }
+      },
+      "electric_valve_lock": {
+        "name": "Lock",
+        "state": {
+          "locked": "Locked",
+          "unlocked": "Unlocked"
+        }
+      },
+      "electric_valve_lower_voltage": {
+        "name": "Lower voltage limit"
+      },
+      "electric_valve_upper_voltage": {
+        "name": "Upper voltage limit"
+      },
+      "electric_valve_travel_time": {
+        "name": "Travel time"
+      },
+      "electric_valve_calibration": {
+        "name": "Calibration",
+        "state": {
+          "idle": "Idle",
+          "calibrating": "Calibrating",
+          "success": "Success",
+          "failure": "Failure"
+        }
+      },
+      "electric_valve_upper_opening": {
+        "name": "Upper opening limit"
+      },
+      "electric_valve_lower_opening": {
+        "name": "Lower opening limit"
+      },
       "pressure_measurement": {
         "name": "Pressure"
       },

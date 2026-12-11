@@ -28,6 +28,7 @@ PID_MODBUS_VALVE = "0000000000000000000000000b160100"
 PID_MODBUS_OCCUPANCY = "0000000000000000000000009d170100"
 PID_MODBUS_PRESSURE = "000000000000000000000000bd150100"
 PID_MODBUS_LIGHTING = "00000000000000000000000094150100"
+PID_ELECTRIC_VALVE_CONTROLLER = "00000000000000000000000002150100"
 PID_MODBUS_WATER_METER = "00000000000000000000000034150100"
 PID_MODBUS_ELECTRICITY_METER = "000000000000000000000000ed140100"
 PID_DLT645_ELECTRICITY_METER = "000000000000000000000000d10f0100"
@@ -56,6 +57,7 @@ SUPPORTED_SUBDEVICE_PIDS = frozenset(
         PID_MODBUS_OCCUPANCY,
         PID_MODBUS_PRESSURE,
         PID_MODBUS_LIGHTING,
+        PID_ELECTRIC_VALVE_CONTROLLER,
         PID_MODBUS_WATER_METER,
         PID_MODBUS_ELECTRICITY_METER,
         PID_DLT645_ELECTRICITY_METER,
@@ -164,9 +166,7 @@ FREQUENCY_CONVERTER_CONTROL_METHOD_FIELD = "controlmethod"
 FREQUENCY_CONVERTER_FREQUENCY_SETPOINT_FIELD = "freq_set"
 FREQUENCY_CONVERTER_MAXIMUM_RPM_FIELD = "maxrpm"
 FREQUENCY_CONVERTER_MINIMUM_RPM_FIELD = "minrpm"
-FREQUENCY_CONVERTER_SWITCH_FIELDS = frozenset(
-    {FREQUENCY_CONVERTER_POWER_FIELD, FREQUENCY_CONVERTER_ENABLED_FIELD}
-)
+FREQUENCY_CONVERTER_SWITCH_FIELDS = frozenset({FREQUENCY_CONVERTER_POWER_FIELD, FREQUENCY_CONVERTER_ENABLED_FIELD})
 FREQUENCY_CONVERTER_SELECT_FIELDS = frozenset(
     {
         FREQUENCY_CONVERTER_PUMP_TYPE_FIELD,
@@ -189,6 +189,23 @@ FREQUENCY_CONVERTER_RUN_STATUS_FIELD = "run_status"
 VALVE_OPENING_FIELD = "opening_degree"
 VALVE_OPENING_SETPOINT_FIELD = "opening_degreeset"
 VALVE_WRITABLE_FIELDS = frozenset({VALVE_OPENING_SETPOINT_FIELD})
+ELECTRIC_VALVE_STATE_FIELD = "valvepwr"
+ELECTRIC_VALVE_MOTOR_FIELD = "motostatus"
+ELECTRIC_VALVE_FEEDBACK_FIELD = "dataformat"
+ELECTRIC_VALVE_LOCK_FIELD = "lock"
+ELECTRIC_VALVE_LOWER_VOLTAGE_FIELD = "v2"
+ELECTRIC_VALVE_UPPER_VOLTAGE_FIELD = "v1"
+ELECTRIC_VALVE_TRAVEL_TIME_FIELD = "time1"
+ELECTRIC_VALVE_VOLTAGE_FIELD = "voltage"
+ELECTRIC_VALVE_CALIBRATION_FIELD = "calibrationstatus"
+ELECTRIC_VALVE_UPPER_OPENING_FIELD = "opening_degree1set"
+ELECTRIC_VALVE_LOWER_OPENING_FIELD = "opening_degree2set"
+ELECTRIC_VALVE_STATES = {0: "closed", 1: "open", 2: "partially_open"}
+ELECTRIC_VALVE_MOTOR_STATES = {0: "stopped", 1: "rotating"}
+ELECTRIC_VALVE_FEEDBACK_TYPES = {0: "voltage", 1: "time"}
+ELECTRIC_VALVE_LOCK_STATES = {1: "locked", 2: "unlocked"}
+ELECTRIC_VALVE_CALIBRATION_STATES = {0: "idle", 1: "calibrating", 2: "success", 3: "failure"}
+ELECTRIC_VALVE_WRITABLE_FIELDS = frozenset({VALVE_OPENING_SETPOINT_FIELD})
 MODBUS_RESULT_STATES = {0: "success", 1: "failure", 2: "partial_success"}
 OCCUPANCY_FIELD = "humanDetected"
 DEFAULT_TIMEOUT = 5.0
@@ -441,6 +458,7 @@ class IbgClient:
             PID_MODBUS_FREQUENCY_CONVERTER,
             PID_MODBUS_VALVE,
             PID_MODBUS_LIGHTING,
+            PID_ELECTRIC_VALVE_CONTROLLER,
         }:
             raise IbgProtocolError(f"unsupported writable iBG subdevice PID: {device.pid}")
         if not device.online:
@@ -475,6 +493,8 @@ class IbgClient:
             writable_fields = VALVE_WRITABLE_FIELDS
         elif pid == PID_MODBUS_LIGHTING:
             writable_fields = MODBUS_LIGHTING_WRITABLE_FIELDS
+        elif pid == PID_ELECTRIC_VALVE_CONTROLLER:
+            writable_fields = ELECTRIC_VALVE_WRITABLE_FIELDS
         else:
             writable_fields = EAC1_WRITABLE_FIELDS
         invalid_fields = set(changes) - writable_fields
@@ -709,6 +729,8 @@ def normalize_subdevice_state(pid: str, payload: dict[str, Any]) -> dict[str, An
         return _normalize_modbus_pressure_state(payload)
     if pid.lower() == PID_MODBUS_LIGHTING:
         return _normalize_modbus_lighting_state(payload)
+    if pid.lower() == PID_ELECTRIC_VALVE_CONTROLLER:
+        return _normalize_electric_valve_state(payload)
     if pid.lower() == PID_MODBUS_WATER_METER:
         return _normalize_modbus_water_meter_state(payload)
     if pid.lower() == PID_MODBUS_ELECTRICITY_METER:
@@ -1000,7 +1022,6 @@ def _normalize_modbus_air_quality_state(payload: dict[str, Any]) -> dict[str, in
     return values
 
 
-
 def _normalize_gas_boiler_reset_state(payload: dict[str, Any]) -> dict[str, int | float | str]:
     """Normalize the documented gas hot-water boiler with momentary reset commands."""
     return _normalize_gas_boiler_common_state(payload, medium_temperature_maximum=1000)
@@ -1126,7 +1147,6 @@ def _normalize_valve_state(payload: dict[str, Any]) -> dict[str, int | float | s
     return values
 
 
-
 def _normalize_modbus_occupancy_state(payload: dict[str, Any]) -> dict[str, int | bool | str]:
     """Normalize the documented read-only Modbus occupancy sensor."""
     values: dict[str, int | bool | str] = {}
@@ -1163,6 +1183,51 @@ def _normalize_modbus_lighting_state(payload: dict[str, Any]) -> dict[str, int |
         values[MODBUS_LIGHTING_STATE_FIELD] = state
     elif isinstance(state, int) and not isinstance(state, bool) and state in {0, 1}:
         values[MODBUS_LIGHTING_STATE_FIELD] = bool(state)
+    address = payload.get("address")
+    if isinstance(address, int) and not isinstance(address, bool) and 0 <= address <= 255:
+        values["address"] = address
+    _normalize_modbus_diagnostics(payload, values)
+    return values
+
+
+def _normalize_electric_valve_state(payload: dict[str, Any]) -> dict[str, int | float | str]:
+    """Normalize the documented seven-channel electric-valve controller."""
+    values: dict[str, int | float | str] = {}
+    enums = (
+        (ELECTRIC_VALVE_STATE_FIELD, ELECTRIC_VALVE_STATES),
+        (ELECTRIC_VALVE_MOTOR_FIELD, ELECTRIC_VALVE_MOTOR_STATES),
+        (ELECTRIC_VALVE_FEEDBACK_FIELD, ELECTRIC_VALVE_FEEDBACK_TYPES),
+        (ELECTRIC_VALVE_LOCK_FIELD, ELECTRIC_VALVE_LOCK_STATES),
+        (ELECTRIC_VALVE_CALIBRATION_FIELD, ELECTRIC_VALVE_CALIBRATION_STATES),
+    )
+    for key, allowed in enums:
+        raw = payload.get(key)
+        if isinstance(raw, int) and not isinstance(raw, bool) and raw in allowed:
+            values[key] = allowed[raw]
+
+    for key in (
+        VALVE_OPENING_FIELD,
+        VALVE_OPENING_SETPOINT_FIELD,
+        ELECTRIC_VALVE_UPPER_OPENING_FIELD,
+        ELECTRIC_VALVE_LOWER_OPENING_FIELD,
+    ):
+        raw = _number(payload.get(key))
+        if raw is not None and float(raw).is_integer() and 0 <= raw <= 100:
+            values[key] = int(raw)
+
+    travel = _number(payload.get(ELECTRIC_VALVE_TRAVEL_TIME_FIELD))
+    if travel is not None and float(travel).is_integer() and 0 <= travel <= 4_294_967_295:
+        values[ELECTRIC_VALVE_TRAVEL_TIME_FIELD] = int(travel)
+
+    for key in (
+        ELECTRIC_VALVE_LOWER_VOLTAGE_FIELD,
+        ELECTRIC_VALVE_UPPER_VOLTAGE_FIELD,
+        ELECTRIC_VALVE_VOLTAGE_FIELD,
+    ):
+        raw = _number(payload.get(key))
+        if raw is not None and float(raw).is_integer() and 0 <= raw <= 255:
+            values[key] = int(raw) / 10
+
     address = payload.get("address")
     if isinstance(address, int) and not isinstance(address, bool) and 0 <= address <= 255:
         values["address"] = address

@@ -34,6 +34,7 @@ from aiolinknlink import (
     PID_DLT645_ELECTRICITY_METER,
     PID_DTU,
     PID_EAC1_PANEL,
+    PID_ELECTRIC_VALVE_CONTROLLER,
     PID_EMOTION,
     PID_ESENSOR_2000_GEN1,
     PID_ESENSOR_2000_GEN2,
@@ -403,6 +404,7 @@ _DEVICE_NAME_SENSOR = SensorEntityDescription(
     icon="mdi:rename",
 )
 
+
 def _gas_boiler_sensors() -> tuple[SensorEntityDescription, ...]:
     """Shared measurements for both documented gas hot-water boilers."""
     return (
@@ -543,6 +545,130 @@ MODBUS_PRESSURE_SENSORS = (
 )
 
 MODBUS_LIGHTING_SENSORS = (
+    SensorEntityDescription(
+        key="address",
+        name="Modbus address",
+        translation_key="modbus_address",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
+        icon="mdi:numeric",
+    ),
+    _DEVICE_NAME_SENSOR,
+    *_MODBUS_RESULT_SENSORS,
+)
+
+
+ELECTRIC_VALVE_SENSORS = (
+    SensorEntityDescription(
+        key="valvepwr",
+        name="Valve state",
+        translation_key="electric_valve_state",
+        device_class=SensorDeviceClass.ENUM,
+        options=["closed", "open", "partially_open"],
+        icon="mdi:valve",
+    ),
+    SensorEntityDescription(
+        key="motostatus",
+        name="Motor",
+        translation_key="electric_valve_motor",
+        device_class=SensorDeviceClass.ENUM,
+        options=["stopped", "rotating"],
+        icon="mdi:engine",
+    ),
+    SensorEntityDescription(
+        key="dataformat",
+        name="Feedback type",
+        translation_key="electric_valve_feedback",
+        device_class=SensorDeviceClass.ENUM,
+        options=["voltage", "time"],
+        entity_category=EntityCategory.DIAGNOSTIC,
+        icon="mdi:swap-horizontal",
+    ),
+    SensorEntityDescription(
+        key="lock",
+        name="Lock",
+        translation_key="electric_valve_lock",
+        device_class=SensorDeviceClass.ENUM,
+        options=["locked", "unlocked"],
+        entity_category=EntityCategory.DIAGNOSTIC,
+        icon="mdi:lock",
+    ),
+    SensorEntityDescription(
+        key="opening_degree",
+        name="Opening",
+        translation_key="valve_opening",
+        native_unit_of_measurement=PERCENTAGE,
+        state_class=SensorStateClass.MEASUREMENT,
+        icon="mdi:valve",
+    ),
+    SensorEntityDescription(
+        key="v2",
+        name="Lower voltage limit",
+        translation_key="electric_valve_lower_voltage",
+        device_class=SensorDeviceClass.VOLTAGE,
+        native_unit_of_measurement=UnitOfElectricPotential.VOLT,
+        state_class=SensorStateClass.MEASUREMENT,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
+    ),
+    SensorEntityDescription(
+        key="v1",
+        name="Upper voltage limit",
+        translation_key="electric_valve_upper_voltage",
+        device_class=SensorDeviceClass.VOLTAGE,
+        native_unit_of_measurement=UnitOfElectricPotential.VOLT,
+        state_class=SensorStateClass.MEASUREMENT,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
+    ),
+    SensorEntityDescription(
+        key="time1",
+        name="Travel time",
+        translation_key="electric_valve_travel_time",
+        device_class=SensorDeviceClass.DURATION,
+        native_unit_of_measurement=UnitOfTime.MILLISECONDS,
+        state_class=SensorStateClass.MEASUREMENT,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
+        icon="mdi:timer-outline",
+    ),
+    SensorEntityDescription(
+        key="voltage",
+        name="Voltage",
+        translation_key="voltage",
+        device_class=SensorDeviceClass.VOLTAGE,
+        native_unit_of_measurement=UnitOfElectricPotential.VOLT,
+        state_class=SensorStateClass.MEASUREMENT,
+    ),
+    SensorEntityDescription(
+        key="calibrationstatus",
+        name="Calibration",
+        translation_key="electric_valve_calibration",
+        device_class=SensorDeviceClass.ENUM,
+        options=["idle", "calibrating", "success", "failure"],
+        entity_category=EntityCategory.DIAGNOSTIC,
+        icon="mdi:tune",
+    ),
+    SensorEntityDescription(
+        key="opening_degree1set",
+        name="Upper opening limit",
+        translation_key="electric_valve_upper_opening",
+        native_unit_of_measurement=PERCENTAGE,
+        state_class=SensorStateClass.MEASUREMENT,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
+        icon="mdi:arrow-collapse-up",
+    ),
+    SensorEntityDescription(
+        key="opening_degree2set",
+        name="Lower opening limit",
+        translation_key="electric_valve_lower_opening",
+        native_unit_of_measurement=PERCENTAGE,
+        state_class=SensorStateClass.MEASUREMENT,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
+        icon="mdi:arrow-collapse-down",
+    ),
     SensorEntityDescription(
         key="address",
         name="Modbus address",
@@ -1101,6 +1227,7 @@ SENSORS_BY_PID = {
     PID_MODBUS_OCCUPANCY: MODBUS_OCCUPANCY_SENSORS,
     PID_MODBUS_PRESSURE: MODBUS_PRESSURE_SENSORS,
     PID_MODBUS_LIGHTING: MODBUS_LIGHTING_SENSORS,
+    PID_ELECTRIC_VALVE_CONTROLLER: ELECTRIC_VALVE_SENSORS,
     PID_MODBUS_WATER_METER: MODBUS_WATER_SENSORS,
     PID_MODBUS_ELECTRICITY_METER: MODBUS_ELECTRICITY_METER_SENSORS,
     PID_SMART_BREAKER: SMART_BREAKER_SENSORS,

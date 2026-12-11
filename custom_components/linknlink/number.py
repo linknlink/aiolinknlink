@@ -13,6 +13,7 @@ from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from aiolinknlink import (
     DTU_VOLTAGE_OUTPUT_FIELD,
     PID_DTU,
+    PID_ELECTRIC_VALVE_CONTROLLER,
     PID_EMOTION,
     PID_MODBUS_FREQUENCY_CONVERTER,
     PID_MODBUS_VALVE,
@@ -243,10 +244,9 @@ async def async_setup_entry(
     entities.extend(
         IbgValveOpeningSetpoint(coordinator, device.did)
         for device in coordinator.data.subdevices
-        if device.pid == PID_MODBUS_VALVE
+        if device.pid in {PID_MODBUS_VALVE, PID_ELECTRIC_VALVE_CONTROLLER}
     )
     async_add_entities(entities)
-
 
 
 FREQUENCY_CONVERTER_NUMBERS = (

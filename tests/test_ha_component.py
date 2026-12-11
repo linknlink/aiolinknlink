@@ -29,6 +29,7 @@ from aiolinknlink import (  # noqa: E402
     PID_DLT645_ELECTRICITY_METER,
     PID_DTU,
     PID_EAC1_PANEL,
+    PID_ELECTRIC_VALVE_CONTROLLER,
     PID_ESENSOR_2000,
     PID_ESENSOR_2000_GEN1,
     PID_ESENSOR_2000_GEN2,
@@ -104,6 +105,7 @@ from custom_components.linknlink.sensor import (  # noqa: E402
     DTU_ANALOG_INPUTS,
     DTU_ELECTRICAL_SENSORS,
     EAC1_SENSORS,
+    ELECTRIC_VALVE_SENSORS,
     ESENSOR_2000_GEN1_SENSORS,
     FREQUENCY_CONVERTER_SENSORS,
     GAS_BOILER_RESET_SENSORS,
@@ -953,6 +955,7 @@ def test_entity_catalogs_are_pid_specific() -> None:
     assert len(FREQUENCY_CONVERTER_NUMBERS) == 3
     assert SENSORS_BY_PID[PID_MODBUS_VALVE] == VALVE_SENSORS
 
+
 def test_modbus_occupancy_and_pressure_catalogs() -> None:
     assert BINARY_SENSORS_BY_PID[PID_MODBUS_OCCUPANCY] == MODBUS_OCCUPANCY_BINARY_SENSORS
     assert [description.key for description in MODBUS_OCCUPANCY_BINARY_SENSORS] == ["occupancy"]
@@ -979,6 +982,28 @@ def test_modbus_occupancy_and_pressure_catalogs() -> None:
         "modbusreadresult",
         "modbuswriteresult",
     ]
+
+    assert SENSORS_BY_PID[PID_ELECTRIC_VALVE_CONTROLLER] == ELECTRIC_VALVE_SENSORS
+    assert [description.key for description in ELECTRIC_VALVE_SENSORS] == [
+        "valvepwr",
+        "motostatus",
+        "dataformat",
+        "lock",
+        "opening_degree",
+        "v2",
+        "v1",
+        "time1",
+        "voltage",
+        "calibrationstatus",
+        "opening_degree1set",
+        "opening_degree2set",
+        "address",
+        "devicename",
+        "modbusreadresult",
+        "modbuswriteresult",
+    ]
+    assert ELECTRIC_VALVE_SENSORS[8].device_class == SensorDeviceClass.VOLTAGE
+    assert ELECTRIC_VALVE_SENSORS[7].native_unit_of_measurement == "ms"
     assert len(VALVE_SENSORS) == 5
     assert [description.key for description in VALVE_SENSORS] == [
         "opening_degree",
@@ -1114,8 +1139,7 @@ def test_entity_translations_cover_parameter_derived_names() -> None:
         assert all(description.translation_key in sensor_names for description in VALVE_SENSORS)
         assert all(description.translation_key in sensor_names for description in MODBUS_OCCUPANCY_SENSORS)
         assert all(
-            description.translation_key in binary_sensor_names
-            for description in MODBUS_OCCUPANCY_BINARY_SENSORS
+            description.translation_key in binary_sensor_names for description in MODBUS_OCCUPANCY_BINARY_SENSORS
         )
         assert all(description.translation_key in sensor_names for description in MODBUS_PRESSURE_SENSORS)
         assert all(description.translation_key in switch_names for description in MODBUS_LIGHTING_SWITCHES)
