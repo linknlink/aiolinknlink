@@ -6,6 +6,17 @@
   and `date3_type`. Each select is current (`0`) or voltage (`1`) and must be
   confirmed by the device before Home Assistant updates it.
 
+## 0.19.13 - 2026-12-08
+
+- Widen `aioesphomeapi` dependency to `>=45.6.0,<47.0` and prefer
+  `zha.application` / `zhaquirks.builder` imports for Home Assistant 2026.12.0
+  compatibility.
+- Mark eMotion Air `0xFC00` `AirConfigCluster` attributes as
+  manufacturer-specific (`0x4231`) so ZHA Configuration entities restore from
+  `zigbee.db` across Home Assistant restarts.
+- Bundle eMotion Air `1.3.0` Zigbee OTA firmware under `zigpy_ota/` and
+  configure `zigpy_local` alongside `zigpy_remote` in `configuration.yaml`.
+
 ## 0.19.12 - 2026-11-25
 
 - Store each iBG subdevice's full PID in the Home Assistant device registry

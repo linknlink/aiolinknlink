@@ -16,9 +16,11 @@ DEVICE_TYPE_REMOTE = "remote"
 DEVICE_TYPE_ETHS = "eths"
 DEVICE_TYPE_ZHA_QUIRK = "zha_quirk"
 
-# ZHA quirk auto-injection paths
+# ZHA quirk & OTA auto-injection paths
 QUIRKS_DIR = "/config/custom_components/linknlink/zha_quirks"
+ZHA_OTA_LOCAL_INDEX = "/config/custom_components/linknlink/zigpy_ota/index.json"
 CONFIGURATION_YAML = "/config/configuration.yaml"
+ZHA_OTA_INDEX_URL = "https://raw.githubusercontent.com/StarStarDust/zigpy-ota-test/main/index.json"
 
 PLATFORMS = (
     Platform.SENSOR,
