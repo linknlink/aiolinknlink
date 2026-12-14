@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.19.15 - 2026-12-14
+
+- Bundle local LinknLink brand assets under `custom_components/linknlink/brand/`
+  (`icon.png`, `icon@2x.png`, `logo.png`, `logo@2x.png`, `dark_logo.png`, and
+  `dark_logo@2x.png`) for Home Assistant integration and device branding.
+
 ## 0.19.14 - 2026-12-14
 
 - Add direct Bluetooth LE support for LinknLink `BLE-M3` mini remotes via
