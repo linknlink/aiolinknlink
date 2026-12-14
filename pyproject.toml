@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "aiolinknlink"
-version = "0.19.13"
+version = "0.19.14"
 description = "Asynchronous local client for LinknLink devices"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -35,13 +35,18 @@ Repository = "https://github.com/linknlink/aiolinknlink"
 Issues = "https://github.com/linknlink/aiolinknlink/issues"
 
 [project.optional-dependencies]
+ble = [
+  "bleak>=0.22.0",
+  "bleak-retry-connector>=3.5.0",
+]
 test = [
+  "aiolinknlink[ble]",
   "pytest>=8.0",
   "pytest-asyncio>=0.23",
   "pytest-cov>=5.0",
 ]
 dev = [
-  "aiolinknlink[test]",
+  "aiolinknlink[ble,test]",
   "build>=1.2",
   "mypy>=1.10",
   "ruff>=0.9",

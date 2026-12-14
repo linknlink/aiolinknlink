@@ -59,6 +59,7 @@ from aiolinknlink import (
 )
 
 from . import LinknLinkConfigEntry
+from .ble_coordinator import MiniRemoteCoordinator
 from .coordinator import (
     EHomeDataUpdateCoordinator,
     EHubDataUpdateCoordinator,
@@ -70,6 +71,7 @@ from .entity import (
     EHubCoordinatorEntity,
     EthsCoordinatorEntity,
     IbgCoordinatorEntity,
+    MiniRemoteCoordinatorEntity,
     UltraCoordinatorEntity,
 )
 
@@ -557,7 +559,6 @@ MODBUS_LIGHTING_SENSORS = (
     _DEVICE_NAME_SENSOR,
     *_MODBUS_RESULT_SENSORS,
 )
-
 
 
 def _chiller_enum(key: str, name: str, translation_key: str, options: list[str], icon: str) -> SensorEntityDescription:
@@ -1603,6 +1604,9 @@ async def async_setup_entry(
     """Create sensors for all reviewed iBG subdevice fields."""
     del hass
     coordinator = entry.runtime_data
+    if isinstance(coordinator, MiniRemoteCoordinator):
+        async_add_entities([MiniRemoteRssiSensor(coordinator)])
+        return
     if isinstance(coordinator, EHomeDataUpdateCoordinator):
         async_add_entities(EHomeSensor(coordinator, description) for description in EHOME_SENSORS)
         return
@@ -1836,3 +1840,21 @@ class IbgDtuAnalogInputSensor(IbgSensor):
             return None
         mode = state.values.get(self.entity_description.mode_key)
         return mode if isinstance(mode, int) and not isinstance(mode, bool) and mode in {0, 1} else None
+
+
+class MiniRemoteRssiSensor(MiniRemoteCoordinatorEntity, SensorEntity):
+    """Last observed BLE RSSI for a BLE-M3 mini remote."""
+
+    _attr_device_class = SensorDeviceClass.SIGNAL_STRENGTH
+    _attr_native_unit_of_measurement = SIGNAL_STRENGTH_DECIBELS_MILLIWATT
+    _attr_state_class = SensorStateClass.MEASUREMENT
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
+    _attr_translation_key = "ble_signal"
+
+    def __init__(self, coordinator: MiniRemoteCoordinator) -> None:
+        super().__init__(coordinator, "ble_signal")
+
+    @property
+    def native_value(self) -> int | None:
+        """Return the last seen advertisement RSSI in dBm."""
+        return self.coordinator.data.rssi

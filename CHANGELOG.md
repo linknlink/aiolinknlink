@@ -1,6 +1,16 @@
 # Changelog
 
-## Unreleased
+## 0.19.14 - 2026-12-14
+
+- Add direct Bluetooth LE support for LinknLink `BLE-M3` mini remotes via
+  `MiniRemoteClient`, `MiniRemoteKeyDecoder`, Home Assistant Bluetooth
+  auto-discovery, connection/RSSI diagnostic entities, and `button` event
+  reporting (`up`, `down`, `left`, `right`, `ok`, `power`).
+
+- Re-export missing `ibg` chiller, lighting, and occupancy constants from
+  `aiolinknlink` (`CHILLER_*`, `MODBUS_LIGHTING_*`, `OCCUPANCY_FIELD`).
+
+- Add Modbus water-cooled chiller and electric valve controller profiles.
 
 - Add PID `94150100` Modbus lighting. The switch writes `pwr` and displays the
   read-only `pwr_state`. Address, device name, and Modbus results are disabled

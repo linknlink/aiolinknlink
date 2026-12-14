@@ -10,6 +10,7 @@ from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from aiolinknlink import PID_DTU, PID_GAS_BOILER, PID_MODBUS_FREQUENCY_CONVERTER
 
 from . import LinknLinkConfigEntry
+from .ble_coordinator import MiniRemoteCoordinator
 from .coordinator import (
     EHomeDataUpdateCoordinator,
     EHubDataUpdateCoordinator,
@@ -32,7 +33,6 @@ DTU_ANALOG_MODE_SELECTS = tuple(
     )
     for channel in range(1, 4)
 )
-
 
 
 GAS_BOILER_START_OPTIONS = ("start", "stop")
@@ -87,6 +87,7 @@ GAS_BOILER_START_SELECT = SelectEntityDescription(
     icon="mdi:power",
 )
 
+
 async def async_setup_entry(
     hass: HomeAssistant,
     entry: LinknLinkConfigEntry,
@@ -97,7 +98,13 @@ async def async_setup_entry(
     coordinator = entry.runtime_data
     if isinstance(
         coordinator,
-        (EHomeDataUpdateCoordinator, EHubDataUpdateCoordinator, UltraDataUpdateCoordinator, EthsDataUpdateCoordinator),
+        (
+            EHomeDataUpdateCoordinator,
+            EHubDataUpdateCoordinator,
+            UltraDataUpdateCoordinator,
+            EthsDataUpdateCoordinator,
+            MiniRemoteCoordinator,
+        ),
     ):
         return
     entities: list[SelectEntity] = [

@@ -7,16 +7,46 @@
         "data": {
           "host": "主机地址",
           "local_key": "本地密钥（可选）"
+        },
+        "menu_options": {
+          "device": "连接 LinknLink 局域网设备",
+          "ble_mini_remote": "连接 BLE-M3 蓝牙迷你遥控器",
+          "zha_quirk": "Zigbee eMotion Air 适配设置（无需设备）"
         }
+      },
+      "device": {
+        "title": "连接 LinknLink 设备",
+        "description": "请输入受支持的 LinknLink、iBG、eHome、eTHS、eHub 或 eMotion 设备的局域网 IP 地址。",
+        "data": {
+          "host": "主机地址",
+          "local_key": "本地密钥（可选）"
+        }
+      },
+      "ble_mini_remote": {
+        "title": "添加 BLE-M3 蓝牙迷你遥控器",
+        "description": "请选择已发现的 BLE-M3 遥控器，或手动输入其蓝牙 MAC 地址（添加前可先按任意键唤醒遥控器）。",
+        "data": {
+          "address": "蓝牙 MAC 地址"
+        }
+      },
+      "bluetooth_confirm": {
+        "title": "BLE-M3 蓝牙迷你遥控器",
+        "description": "是否将 {name} ({address}) 添加到 Home Assistant？"
+      },
+      "zha_quirk": {
+        "title": "Zigbee eMotion Air 适配设置",
+        "description": "将自动向 configuration.yaml 添加 eMotion Air ZHA quirk 路径，无需连接设备，直接点击提交后重启 Home Assistant 即可。"
       }
     },
     "error": {
       "cannot_connect": "无法连接受支持的 LinknLink 设备",
       "unknown": "发生未知错误",
-      "invalid_local_key": "本地密钥必须是32位十六进制字符"
+      "invalid_local_key": "本地密钥必须是32位十六进制字符",
+      "invalid_mac": "请输入有效的蓝牙 MAC 地址（例如 2A:07:98:00:10:1E）"
     },
     "abort": {
-      "already_configured": "此 LinknLink 设备已经配置"
+      "already_configured": "此 LinknLink 设备已经配置",
+      "not_supported": "此蓝牙设备不是受支持的 BLE-M3 迷你遥控器"
     }
   },
   "entity": {
@@ -557,6 +587,9 @@
       },
       "chiller_rated_power": {
         "name": "额定功率"
+      },
+      "ble_signal": {
+        "name": "蓝牙信号"
       }
     },
     "binary_sensor": {
@@ -595,6 +628,9 @@
       },
       "zone_4_presence": {
         "name": "区域4有人"
+      },
+      "ble_connection": {
+        "name": "蓝牙连接状态"
       }
     },
     "event": {
@@ -650,6 +686,17 @@
         "name": "场景按键6",
         "event_type": {
           "pressed": "按下"
+        }
+      },
+      "ble_mini_remote_key": {
+        "name": "按键",
+        "event_type": {
+          "up": "上键",
+          "down": "下键",
+          "left": "左键",
+          "right": "右键",
+          "ok": "确认键",
+          "power": "电源键"
         }
       }
     },

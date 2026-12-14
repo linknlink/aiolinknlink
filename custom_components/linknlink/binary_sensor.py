@@ -26,13 +26,20 @@ from aiolinknlink import (
 )
 
 from . import LinknLinkConfigEntry
+from .ble_coordinator import MiniRemoteCoordinator
 from .coordinator import (
     EHomeDataUpdateCoordinator,
     EHubDataUpdateCoordinator,
     EthsDataUpdateCoordinator,
     UltraDataUpdateCoordinator,
 )
-from .entity import EHomeCoordinatorEntity, EHubCoordinatorEntity, IbgCoordinatorEntity, UltraCoordinatorEntity
+from .entity import (
+    EHomeCoordinatorEntity,
+    EHubCoordinatorEntity,
+    IbgCoordinatorEntity,
+    MiniRemoteCoordinatorEntity,
+    UltraCoordinatorEntity,
+)
 
 SR3_BINARY_SENSORS = (
     BinarySensorEntityDescription(
@@ -119,6 +126,9 @@ async def async_setup_entry(
     """Create reviewed binary sensors for supported iBG subdevices."""
     del hass
     coordinator = entry.runtime_data
+    if isinstance(coordinator, MiniRemoteCoordinator):
+        async_add_entities([MiniRemoteConnectivityBinarySensor(coordinator)])
+        return
     if isinstance(coordinator, EHomeDataUpdateCoordinator):
         async_add_entities([EHomePresenceSensor(coordinator)])
         return
@@ -261,3 +271,19 @@ class UltraPositionSubscriptionBinarySensor(UltraCoordinatorEntity, BinarySensor
             ),
             "last_error": position.last_error,
         }
+
+
+class MiniRemoteConnectivityBinarySensor(MiniRemoteCoordinatorEntity, BinarySensorEntity):
+    """Live BLE GATT connection status for a BLE-M3 mini remote."""
+
+    _attr_device_class = BinarySensorDeviceClass.CONNECTIVITY
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
+    _attr_translation_key = "ble_connection"
+
+    def __init__(self, coordinator: MiniRemoteCoordinator) -> None:
+        super().__init__(coordinator, "ble_connection")
+
+    @property
+    def is_on(self) -> bool:
+        """Return True while the BLE-M3 remote holds an active GATT connection."""
+        return self.coordinator.data.connected

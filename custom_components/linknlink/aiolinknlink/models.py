@@ -5,6 +5,7 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass, field
 from datetime import datetime
+from enum import StrEnum
 from typing import Any
 
 from .devices import DeviceCapability, DeviceProfile, get_device_profile
@@ -217,3 +218,39 @@ class UltraPositionSubscriptionState:
     latest_update: UltraPositionUpdate | None = None
     last_subscribed_at: datetime | None = None
     last_error: str | None = None
+
+
+PID_BLE_MINI_REMOTE = "00000000000000000000000075150100"
+
+
+class MiniRemoteKey(StrEnum):
+    """Logical keys emitted by the BLE-M3 mini remote."""
+
+    UP = "up"
+    DOWN = "down"
+    LEFT = "left"
+    RIGHT = "right"
+    OK = "ok"
+    POWER = "power"
+
+
+@dataclass(slots=True)
+class MiniRemoteDevice:
+    """Discovered BLE-M3 mini remote device."""
+
+    address: str
+    name: str = "BLE-M3"
+    rssi: int | None = None
+    model: str = "BLE-M3"
+    pid: str = PID_BLE_MINI_REMOTE
+
+
+@dataclass(frozen=True, slots=True)
+class MiniRemoteKeyEvent:
+    """Key press event decoded from a BLE-M3 HID notification."""
+
+    address: str
+    key: MiniRemoteKey
+    raw_value: int
+    report_id: int
+    received_at: datetime

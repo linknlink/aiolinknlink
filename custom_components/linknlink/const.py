@@ -15,6 +15,7 @@ DEVICE_TYPE_EHUB = "ehub"
 DEVICE_TYPE_REMOTE = "remote"
 DEVICE_TYPE_ETHS = "eths"
 DEVICE_TYPE_ZHA_QUIRK = "zha_quirk"
+DEVICE_TYPE_BLE_MINI_REMOTE = "ble_mini_remote"
 
 # ZHA quirk & OTA auto-injection paths
 QUIRKS_DIR = "/config/custom_components/linknlink/zha_quirks"

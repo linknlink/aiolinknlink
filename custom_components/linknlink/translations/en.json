@@ -7,16 +7,46 @@
         "data": {
           "host": "Host",
           "local_key": "Local key (optional)"
+        },
+        "menu_options": {
+          "device": "Connect to a LinknLink device",
+          "ble_mini_remote": "Connect a BLE-M3 Bluetooth mini remote",
+          "zha_quirk": "Zigbee eMotion Air quirk setup (no device needed)"
         }
+      },
+      "device": {
+        "title": "Connect to a LinknLink device",
+        "description": "Enter the local IP address of a supported LinknLink, iBG, eHome, eTHS, eHub, or eMotion device.",
+        "data": {
+          "host": "Host",
+          "local_key": "Local key (optional)"
+        }
+      },
+      "ble_mini_remote": {
+        "title": "Add BLE-M3 mini remote",
+        "description": "Select a discovered BLE-M3 remote or enter its Bluetooth MAC address (wake the remote by pressing any button first).",
+        "data": {
+          "address": "Bluetooth MAC address"
+        }
+      },
+      "bluetooth_confirm": {
+        "title": "BLE-M3 Bluetooth mini remote",
+        "description": "Do you want to add {name} ({address}) to Home Assistant?"
+      },
+      "zha_quirk": {
+        "title": "Zigbee eMotion Air quirk setup",
+        "description": "This will automatically add the eMotion Air ZHA quirk path to your configuration.yaml. No physical device is required — just click Submit. After this, restart Home Assistant once more for ZHA to pick up the quirk."
       }
     },
     "error": {
       "cannot_connect": "Failed to connect to a supported LinknLink device",
       "unknown": "Unexpected error",
-      "invalid_local_key": "The local key must contain exactly 32 hexadecimal characters"
+      "invalid_local_key": "The local key must contain exactly 32 hexadecimal characters",
+      "invalid_mac": "Enter a valid Bluetooth MAC address (e.g. 2A:07:98:00:10:1E)"
     },
     "abort": {
-      "already_configured": "This LinknLink device is already configured"
+      "already_configured": "This LinknLink device is already configured",
+      "not_supported": "This Bluetooth device is not a supported BLE-M3 mini remote"
     }
   },
   "entity": {
@@ -557,6 +587,9 @@
       },
       "chiller_rated_power": {
         "name": "Rated power"
+      },
+      "ble_signal": {
+        "name": "Bluetooth signal"
       }
     },
     "binary_sensor": {
@@ -595,6 +628,9 @@
       },
       "zone_4_presence": {
         "name": "Zone 4 presence"
+      },
+      "ble_connection": {
+        "name": "Bluetooth connection"
       }
     },
     "event": {
@@ -650,6 +686,17 @@
         "name": "Scene button 6",
         "event_type": {
           "pressed": "Pressed"
+        }
+      },
+      "ble_mini_remote_key": {
+        "name": "Button",
+        "event_type": {
+          "up": "Up",
+          "down": "Down",
+          "left": "Left",
+          "right": "Right",
+          "ok": "OK",
+          "power": "Power"
         }
       }
     },

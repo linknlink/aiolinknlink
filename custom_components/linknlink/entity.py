@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
+from .ble_coordinator import MiniRemoteCoordinator
 from .const import DOMAIN
 from .coordinator import (
     EHomeDataUpdateCoordinator,
@@ -220,4 +222,32 @@ class EthsCoordinatorEntity(CoordinatorEntity[EthsDataUpdateCoordinator]):
             name=self.coordinator.device.name,
             manufacturer="LinknLink",
             model=self.coordinator.device.model,
+        )
+
+
+class MiniRemoteCoordinatorEntity(CoordinatorEntity[MiniRemoteCoordinator]):
+    """Base entity for one BLE-M3 mini remote."""
+
+    _attr_has_entity_name = True
+    _attr_available = True
+
+    def __init__(self, coordinator: MiniRemoteCoordinator, key: str) -> None:
+        super().__init__(coordinator)
+        self.key = key
+        self._attr_unique_id = f"{coordinator.address}_{key}"
+
+    @property
+    def available(self) -> bool:
+        """Keep BLE-M3 entities available while the coordinator is loaded."""
+        return True
+
+    @property
+    def device_info(self) -> DeviceInfo:
+        """Return BLE-M3 device registry information."""
+        return DeviceInfo(
+            identifiers={(DOMAIN, self.coordinator.address)},
+            connections={(dr.CONNECTION_BLUETOOTH, self.coordinator.address)},
+            name=self.coordinator.device_name,
+            manufacturer="LinknLink",
+            model="BLE-M3",
         )

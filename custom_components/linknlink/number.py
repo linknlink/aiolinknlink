@@ -33,6 +33,7 @@ from aiolinknlink import (
 )
 
 from . import LinknLinkConfigEntry
+from .ble_coordinator import MiniRemoteCoordinator
 from .coordinator import (
     EHomeDataUpdateCoordinator,
     EHubDataUpdateCoordinator,
@@ -223,7 +224,7 @@ async def async_setup_entry(
     if isinstance(coordinator, EHubDataUpdateCoordinator):
         async_add_entities([EHubAbsenceDelay(coordinator)])
         return
-    if isinstance(coordinator, EthsDataUpdateCoordinator):
+    if isinstance(coordinator, (EthsDataUpdateCoordinator, MiniRemoteCoordinator)):
         return
     if isinstance(coordinator, UltraDataUpdateCoordinator):
         if coordinator._is_remote:

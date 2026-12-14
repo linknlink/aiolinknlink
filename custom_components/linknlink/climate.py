@@ -31,6 +31,7 @@ from aiolinknlink import (
 )
 
 from . import LinknLinkConfigEntry
+from .ble_coordinator import MiniRemoteCoordinator
 from .coordinator import (
     EHomeDataUpdateCoordinator,
     EHubDataUpdateCoordinator,
@@ -77,7 +78,13 @@ async def async_setup_entry(
     coordinator = entry.runtime_data
     if isinstance(
         coordinator,
-        (EHomeDataUpdateCoordinator, EHubDataUpdateCoordinator, UltraDataUpdateCoordinator, EthsDataUpdateCoordinator),
+        (
+            EHomeDataUpdateCoordinator,
+            EHubDataUpdateCoordinator,
+            UltraDataUpdateCoordinator,
+            EthsDataUpdateCoordinator,
+            MiniRemoteCoordinator,
+        ),
     ):
         return
     entities = [

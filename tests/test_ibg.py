@@ -1375,33 +1375,30 @@ def test_water_cooled_chiller_state_normalization_uses_documented_scaling() -> N
 
 
 def test_water_cooled_chiller_rejects_invalid_values() -> None:
-    assert (
-        normalize_subdevice_state(
-            PID_WATER_COOLED_CHILLER,
-            {
-                "pwr": 2,
-                "Whetherenable": True,
-                "run_status1": 3,
-                "remotestate": 1,
-                "runtime": -1,
-                "errcode": 65536,
-                "power": False,
-                "ec1": 10001,
-                "temperature_set": 1001,
-                "address": 256,
-                "pinsp": 32768,
-                "capacity1": 1001,
-                "pressurestate1": 4,
-                "maintenancestatus": 2,
-                "number": 101,
-                "on_time": -1,
-                "saturationtemp1": 2001,
-                "dev_model": " ",
-                "modbusreadresult": 3,
-            },
-        )
-        == {"Whetherenable": True}
-    )
+    assert normalize_subdevice_state(
+        PID_WATER_COOLED_CHILLER,
+        {
+            "pwr": 2,
+            "Whetherenable": True,
+            "run_status1": 3,
+            "remotestate": 1,
+            "runtime": -1,
+            "errcode": 65536,
+            "power": False,
+            "ec1": 10001,
+            "temperature_set": 1001,
+            "address": 256,
+            "pinsp": 32768,
+            "capacity1": 1001,
+            "pressurestate1": 4,
+            "maintenancestatus": 2,
+            "number": 101,
+            "on_time": -1,
+            "saturationtemp1": 2001,
+            "dev_model": " ",
+            "modbusreadresult": 3,
+        },
+    ) == {"Whetherenable": True}
 
 
 async def test_water_cooled_chiller_set_state_confirms_documented_writes() -> None:

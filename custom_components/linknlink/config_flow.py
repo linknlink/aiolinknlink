@@ -3,12 +3,23 @@
 from __future__ import annotations
 
 import asyncio
+import re
 from typing import Any
 
 import voluptuous as vol
+from homeassistant.components.bluetooth import BluetoothServiceInfoBleak, async_discovered_service_info
 from homeassistant.config_entries import ConfigFlow, ConfigFlowResult
-from homeassistant.const import CONF_HOST
-from homeassistant.helpers.selector import TextSelector, TextSelectorConfig, TextSelectorType
+from homeassistant.const import CONF_ADDRESS, CONF_HOST
+from homeassistant.helpers.device_registry import format_mac
+from homeassistant.helpers.selector import (
+    SelectOptionDict,
+    SelectSelector,
+    SelectSelectorConfig,
+    SelectSelectorMode,
+    TextSelector,
+    TextSelectorConfig,
+    TextSelectorType,
+)
 
 from aiolinknlink import (
     PID_EHOME_HA,
@@ -40,11 +51,13 @@ from aiolinknlink import (
     UltraConnectionError,
     UltraDevice,
     UltraError,
+    is_mini_remote_advertisement,
 )
 
 from .const import (
     CONF_DEVICE_TYPE,
     CONF_LOCAL_KEY,
+    DEVICE_TYPE_BLE_MINI_REMOTE,
     DEVICE_TYPE_EHOME,
     DEVICE_TYPE_EHUB,
     DEVICE_TYPE_EMOTION,
@@ -64,12 +77,17 @@ class LinknLinkConfigFlow(ConfigFlow, domain=DOMAIN):
 
     VERSION = 1
 
+    def __init__(self) -> None:
+        """Initialize flow state."""
+        self._discovery_info: BluetoothServiceInfoBleak | None = None
+
     async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Show a menu to choose device type."""
         return self.async_show_menu(
             step_id="user",
             menu_options={
                 "device": "Connect to a LinknLink device",
+                "ble_mini_remote": "Connect a BLE-M3 Bluetooth mini remote",
                 "zha_quirk": "Zigbee eMotion Air quirk setup (no device needed)",
             },
             description_placeholders={},
@@ -173,6 +191,94 @@ class LinknLinkConfigFlow(ConfigFlow, domain=DOMAIN):
             errors=errors,
         )
 
+    async def async_step_bluetooth(self, discovery_info: BluetoothServiceInfoBleak) -> ConfigFlowResult:
+        """Handle Bluetooth auto-discovery for a BLE-M3 mini remote."""
+        if not is_mini_remote_advertisement(
+            local_name=discovery_info.name,
+            service_uuids=discovery_info.service_uuids,
+            appearance=getattr(discovery_info.advertisement, "appearance", None),
+        ):
+            return self.async_abort(reason="not_supported")
+        await self.async_set_unique_id(format_mac(discovery_info.address))
+        self._abort_if_unique_id_configured()
+        self._discovery_info = discovery_info
+        name = discovery_info.name or "BLE-M3"
+        self.context["title_placeholders"] = {"name": f"{name} ({discovery_info.address})"}
+        return await self.async_step_bluetooth_confirm()
+
+    async def async_step_bluetooth_confirm(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Confirm adding a discovered BLE-M3 mini remote."""
+        if self._discovery_info is None:
+            return self.async_abort(reason="not_supported")
+        name = self._discovery_info.name or "BLE-M3"
+        address = self._discovery_info.address.upper()
+        if user_input is not None:
+            return self.async_create_entry(
+                title=f"{name} ({address})",
+                data={
+                    CONF_ADDRESS: address,
+                    CONF_DEVICE_TYPE: DEVICE_TYPE_BLE_MINI_REMOTE,
+                },
+            )
+        self._set_confirm_only()
+        return self.async_show_form(
+            step_id="bluetooth_confirm",
+            description_placeholders={"name": name, "address": address},
+        )
+
+    async def async_step_ble_mini_remote(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Handle manual or discovered setup for a BLE-M3 mini remote."""
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            normalized = _normalize_mac_address(str(user_input.get(CONF_ADDRESS, "")))
+            if normalized is None:
+                errors[CONF_ADDRESS] = "invalid_mac"
+            else:
+                await self.async_set_unique_id(format_mac(normalized))
+                self._abort_if_unique_id_configured()
+                return self.async_create_entry(
+                    title=f"BLE-M3 ({normalized})",
+                    data={
+                        CONF_ADDRESS: normalized,
+                        CONF_DEVICE_TYPE: DEVICE_TYPE_BLE_MINI_REMOTE,
+                    },
+                )
+        discovered_options: list[SelectOptionDict] = []
+        seen_addresses: set[str] = set()
+        for info in async_discovered_service_info(self.hass, connectable=True):
+            if not is_mini_remote_advertisement(
+                local_name=info.name,
+                service_uuids=info.service_uuids,
+                appearance=getattr(info.advertisement, "appearance", None),
+            ):
+                continue
+            addr = info.address.upper()
+            if addr in seen_addresses:
+                continue
+            seen_addresses.add(addr)
+            label = f"{info.name or 'BLE-M3'} ({addr})"
+            discovered_options.append(SelectOptionDict(value=addr, label=label))
+        if discovered_options:
+            address_selector: Any = SelectSelector(
+                SelectSelectorConfig(
+                    options=discovered_options,
+                    custom_value=True,
+                    mode=SelectSelectorMode.DROPDOWN,
+                )
+            )
+        else:
+            address_selector = TextSelector(TextSelectorConfig(type=TextSelectorType.TEXT))
+        default_addr = (
+            str(user_input.get(CONF_ADDRESS, "")).strip()
+            if user_input is not None
+            else (discovered_options[0]["value"] if discovered_options else "")
+        )
+        return self.async_show_form(
+            step_id="ble_mini_remote",
+            data_schema=vol.Schema({vol.Required(CONF_ADDRESS, default=default_addr): address_selector}),
+            errors=errors,
+        )
+
     async def async_step_zha_quirk(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Handle Zigbee eMotion Air quirk setup (no physical device needed)."""
         await self.async_set_unique_id("linknlink_zha_quirk")
@@ -238,3 +344,12 @@ async def _discover_device(host: str) -> IbgDevice | UltraDevice | EHomeDevice |
         if isinstance(result, (IbgError, UltraError)):
             raise result
     raise IbgConnectionError(f"no supported LinknLink device found at {host}")
+
+
+def _normalize_mac_address(raw_address: str) -> str | None:
+    """Normalize a Bluetooth MAC address into uppercase AA:BB:CC:DD:EE:FF form."""
+    hex_only = re.sub(r"[^0-9a-fA-F]", "", raw_address.strip())
+    if len(hex_only) != 12:
+        return None
+    upper = hex_only.upper()
+    return ":".join(upper[idx : idx + 2] for idx in range(0, 12, 2))

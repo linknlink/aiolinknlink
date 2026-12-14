@@ -27,7 +27,7 @@ for _library_source in (_DEVELOPMENT_LIBRARY_SOURCE, _BUNDLED_LIBRARY_ROOT):
         sys.path.insert(0, str(_library_source))
 
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import CONF_HOST
+from homeassistant.const import CONF_ADDRESS, CONF_HOST
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ConfigEntryNotReady
 from homeassistant.helpers import device_registry as dr
@@ -53,10 +53,12 @@ from aiolinknlink import (
     UltraError,
 )
 
+from .ble_coordinator import MiniRemoteCoordinator
 from .const import (
     CONF_DEVICE_TYPE,
     CONF_LOCAL_KEY,
     CONFIGURATION_YAML,
+    DEVICE_TYPE_BLE_MINI_REMOTE,
     DEVICE_TYPE_EHOME,
     DEVICE_TYPE_EHUB,
     DEVICE_TYPE_EMOTION,
@@ -66,6 +68,7 @@ from .const import (
     DEVICE_TYPE_ULTRA,
     DEVICE_TYPE_ULTRA2,
     DEVICE_TYPE_ZHA_QUIRK,
+    DOMAIN,
     PLATFORMS,
     QUIRKS_DIR,
     ZHA_OTA_INDEX_URL,
@@ -86,6 +89,7 @@ LinknLinkConfigEntry: TypeAlias = ConfigEntry[
     | EHomeDataUpdateCoordinator
     | EthsDataUpdateCoordinator
     | EHubDataUpdateCoordinator
+    | MiniRemoteCoordinator
 ]
 
 
@@ -111,6 +115,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: LinknLinkConfigEntry) ->
                     notification_id="linknlink_zha_restart_required",
                 )
         return True
+    if device_type == DEVICE_TYPE_BLE_MINI_REMOTE:
+        return await _async_setup_ble_mini_remote_entry(hass, entry)
     if device_type == DEVICE_TYPE_REMOTE:
         return await _async_setup_remote_entry(hass, entry)
     if device_type == DEVICE_TYPE_ETHS:
@@ -122,6 +128,25 @@ async def async_setup_entry(hass: HomeAssistant, entry: LinknLinkConfigEntry) ->
     if device_type == DEVICE_TYPE_EHUB:
         return await _async_setup_ehub_entry(hass, entry)
     return await _async_setup_ibg_entry(hass, entry)
+
+
+async def _async_setup_ble_mini_remote_entry(hass: HomeAssistant, entry: LinknLinkConfigEntry) -> bool:
+    """Set up a BLE-M3 Bluetooth mini remote."""
+    address = str(entry.data[CONF_ADDRESS]).strip().upper()
+    device_name = entry.title or f"BLE-M3 ({address})"
+    coordinator = MiniRemoteCoordinator(hass, entry, address=address, device_name=device_name)
+    entry.runtime_data = coordinator
+    dr.async_get(hass).async_get_or_create(
+        config_entry_id=entry.entry_id,
+        identifiers={(DOMAIN, address)},
+        connections={(dr.CONNECTION_BLUETOOTH, address)},
+        name=device_name,
+        manufacturer="LinknLink",
+        model="BLE-M3",
+    )
+    await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+    await coordinator.async_start()
+    return True
 
 
 async def _async_setup_ehome_entry(hass: HomeAssistant, entry: LinknLinkConfigEntry) -> bool:

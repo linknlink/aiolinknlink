@@ -11,6 +11,7 @@ from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from aiolinknlink import PID_GAS_BOILER_RESET
 
 from . import LinknLinkConfigEntry
+from .ble_coordinator import MiniRemoteCoordinator
 from .coordinator import (
     EHomeDataUpdateCoordinator,
     EHubDataUpdateCoordinator,
@@ -45,7 +46,13 @@ async def async_setup_entry(
     coordinator = entry.runtime_data
     if isinstance(
         coordinator,
-        (EHomeDataUpdateCoordinator, EHubDataUpdateCoordinator, UltraDataUpdateCoordinator, EthsDataUpdateCoordinator),
+        (
+            EHomeDataUpdateCoordinator,
+            EHubDataUpdateCoordinator,
+            UltraDataUpdateCoordinator,
+            EthsDataUpdateCoordinator,
+            MiniRemoteCoordinator,
+        ),
     ):
         return
     async_add_entities(

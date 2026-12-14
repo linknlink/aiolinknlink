@@ -1,5 +1,13 @@
 """Asynchronous local clients for LinknLink devices."""
 
+from .ble_remote import (
+    MiniRemoteClient,
+    MiniRemoteConnection,
+    MiniRemoteConnectionError,
+    MiniRemoteDependencyError,
+    MiniRemoteError,
+    MiniRemoteProtocolError,
+)
 from .client import (
     DISPLAY_MODEL_EMOTION,
     DISPLAY_MODEL_EMOTION_PRO,
@@ -86,6 +94,10 @@ from .eths import (
 )
 from .ibg import (
     BOX7_POWER_FIELDS,
+    CHILLER_ENABLED_FIELD,
+    CHILLER_POWER_FIELD,
+    CHILLER_TEMPERATURE_SETPOINT_FIELD,
+    CHILLER_WRITABLE_FIELDS,
     DISPLAY_MODEL_IBG2_SE,
     DTU_ANALOG_MODE_FIELDS,
     DTU_POWER_FIELDS,
@@ -122,6 +134,10 @@ from .ibg import (
     MODBUS_AC_POWER_FIELD,
     MODBUS_AC_TARGET_TEMPERATURE_FIELD,
     MODBUS_AC_WRITABLE_FIELDS,
+    MODBUS_LIGHTING_POWER_FIELD,
+    MODBUS_LIGHTING_STATE_FIELD,
+    MODBUS_LIGHTING_WRITABLE_FIELDS,
+    OCCUPANCY_FIELD,
     PID_8_CHANNEL_LIGHT_SWITCH,
     PID_BOX7_CONTROLLER,
     PID_DLT645_ELECTRICITY_METER,
@@ -184,11 +200,15 @@ from .ibg import (
 from .ibg_push import IbgPushSubscription
 from .local_udp import UltraPositionSubscription
 from .models import (
+    PID_BLE_MINI_REMOTE,
     EmotionPresenceState,
     IbgDevice,
     IbgSession,
     IbgSubDevice,
     IbgSubDeviceState,
+    MiniRemoteDevice,
+    MiniRemoteKey,
+    MiniRemoteKeyEvent,
     UltraDevice,
     UltraEnvironmentState,
     UltraLocalUDPConfig,
@@ -199,6 +219,7 @@ from .models import (
     UltraSession,
     UltraTargetPosition,
 )
+from .protocol.ble_remote import is_mini_remote_advertisement
 from .remote import (
     LinknLinkRemoteClient,
     LinknLinkRemoteCommandError,
@@ -414,4 +435,15 @@ __all__ = [
     "LinknLinkRemoteProtocolError",
     "LinknLinkRemoteCommandError",
     "LinknLinkRemoteTimeoutError",
+    "MiniRemoteClient",
+    "MiniRemoteConnection",
+    "MiniRemoteConnectionError",
+    "MiniRemoteDependencyError",
+    "MiniRemoteDevice",
+    "MiniRemoteError",
+    "MiniRemoteKey",
+    "MiniRemoteKeyEvent",
+    "MiniRemoteProtocolError",
+    "PID_BLE_MINI_REMOTE",
+    "is_mini_remote_advertisement",
 ]

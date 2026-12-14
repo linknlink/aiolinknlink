@@ -13,16 +13,18 @@ from aiolinknlink import (
     PID_SR3_SENSOR,
     PID_THREE_CHANNEL_LIGHT_SWITCH,
     PID_TWO_CHANNEL_LIGHT_SWITCH,
+    MiniRemoteKey,
 )
 
 from . import LinknLinkConfigEntry
+from .ble_coordinator import MiniRemoteCoordinator
 from .coordinator import (
     EHomeDataUpdateCoordinator,
     EHubDataUpdateCoordinator,
     EthsDataUpdateCoordinator,
     UltraDataUpdateCoordinator,
 )
-from .entity import EHomeCoordinatorEntity, IbgCoordinatorEntity
+from .entity import EHomeCoordinatorEntity, IbgCoordinatorEntity, MiniRemoteCoordinatorEntity
 
 EVENT_TYPE_PRESSED = "pressed"
 EVENT_TYPE_DOUBLE_PRESSED = "double_pressed"
@@ -37,6 +39,9 @@ async def async_setup_entry(
     """Create a physical key event entity for each supported iBG sensor."""
     del hass
     coordinator = entry.runtime_data
+    if isinstance(coordinator, MiniRemoteCoordinator):
+        async_add_entities([MiniRemoteKeyEventEntity(coordinator)])
+        return
     if isinstance(coordinator, EHomeDataUpdateCoordinator):
         async_add_entities([EHomeKeyEvent(coordinator)])
         return
@@ -184,5 +189,32 @@ class IbgSceneKeyEvent(IbgCoordinatorEntity, EventEntity):
             self._trigger_event(
                 EVENT_TYPE_PRESSED,
                 {self._scene_key: self.coordinator.data.scene_event_values.get(event_key, 1)},
+            )
+        super()._handle_coordinator_update()
+
+
+class MiniRemoteKeyEventEntity(MiniRemoteCoordinatorEntity, EventEntity):
+    """Physical key press events decoded from a BLE-M3 mini remote."""
+
+    _attr_event_types = [key.value for key in MiniRemoteKey]
+    _attr_translation_key = "ble_mini_remote_key"
+
+    def __init__(self, coordinator: MiniRemoteCoordinator) -> None:
+        super().__init__(coordinator, "key")
+        self._seen_count = coordinator.data.event_count
+
+    @callback
+    def _handle_coordinator_update(self) -> None:
+        """Emit one HA event for each newly decoded BLE-M3 key press."""
+        data = self.coordinator.data
+        if data.event_count > self._seen_count and data.last_event is not None:
+            self._seen_count = data.event_count
+            event = data.last_event
+            self._trigger_event(
+                event.key.value,
+                {
+                    "raw_value": event.raw_value,
+                    "report_id": event.report_id,
+                },
             )
         super()._handle_coordinator_update()

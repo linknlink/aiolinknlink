@@ -1266,7 +1266,6 @@ def _normalize_electric_valve_state(payload: dict[str, Any]) -> dict[str, int | 
     return values
 
 
-
 def _normalize_water_cooled_chiller_state(payload: dict[str, Any]) -> dict[str, int | float | bool | str]:
     """Normalize the documented Modbus water-cooled chiller profile."""
     values: dict[str, int | float | bool | str] = {}
