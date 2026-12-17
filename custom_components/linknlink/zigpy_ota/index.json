@@ -1,0 +1,19 @@
+{
+  "firmwares": [
+    {
+      "file_version": 271593473,
+      "file_size": 230370,
+      "image_type": 769,
+      "manufacturer_id": 16945,
+      "manufacturer_names": [
+        "LinknLink"
+      ],
+      "model_names": [
+        "eMotion Air"
+      ],
+      "checksum": "sha3-256:deec6fca1d2ed5edcc71b2a632e6718ca3809e1cfff9523e49400631b881aaab",
+      "release_notes": "eMotion Air V1.3.0",
+      "path": "4231-0301-10303001-eMotionAir_1.3.0_8258.zigbee"
+    }
+  ]
+}

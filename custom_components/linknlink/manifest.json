@@ -1,0 +1,26 @@
+{
+  "domain": "linknlink",
+  "name": "LinknLink",
+  "codeowners": ["@linknlink"],
+  "config_flow": true,
+  "documentation": "https://github.com/linknlink/aiolinknlink",
+  "integration_type": "hub",
+  "issue_tracker": "https://github.com/linknlink/aiolinknlink/issues",
+  "iot_class": "local_push",
+  "requirements": [
+    "aioesphomeapi>=45.6.0,<47.0",
+    "cryptography>=41.0.0",
+    "bleak>=0.22.0",
+    "bleak-retry-connector>=3.5.0"
+  ],
+  "version": "0.19.15",
+  "bluetooth": [
+    {
+      "local_name": "BLE-M3",
+      "connectable": true
+    }
+  ],
+  "after_dependencies": [
+    "bluetooth"
+  ]
+}

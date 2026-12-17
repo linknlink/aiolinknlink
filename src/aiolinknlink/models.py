@@ -1,11 +1,57 @@
-"""Data models for the eMotion Ultra2 integration."""
+"""Data models for LinknLink local integrations."""
 
 from __future__ import annotations
 
 import math
 from dataclasses import dataclass, field
 from datetime import datetime
+from enum import StrEnum
 from typing import Any
+
+from .devices import DeviceCapability, DeviceProfile, get_device_profile
+
+
+@dataclass(slots=True)
+class IbgDevice:
+    """Discovered iBG gateway."""
+
+    id: str
+    ip: str
+    port: int
+    mac: str = ""
+    type_id: int = 0
+    name: str = "iBG"
+    model: str = "iBG2 SE"
+
+
+@dataclass(slots=True)
+class IbgSession:
+    """Authenticated iBG LAN session."""
+
+    device: IbgDevice
+    session_key: bytes | None = field(default=None, repr=False)
+    command_sequence: int = 0
+    last_auth_at: datetime | None = None
+    last_seen: datetime | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class IbgSubDevice:
+    """One subdevice reported by an iBG gateway."""
+
+    did: str
+    pid: str
+    name: str
+    online: bool
+
+
+@dataclass(frozen=True, slots=True)
+class IbgSubDeviceState:
+    """Safe, normalized state exposed for one iBG subdevice."""
+
+    device: IbgSubDevice
+    values: dict[str, int | float | bool | str]
+    received_at: datetime
 
 
 @dataclass(slots=True)
@@ -23,6 +69,17 @@ class UltraDevice:
     model: str = "eMotion Ultra2"
     raw: dict[str, Any] = field(default_factory=dict)
 
+    @property
+    def profile(self) -> DeviceProfile | None:
+        """Return the static profile matching this device identity."""
+        return get_device_profile(self.type_id, self.pid)
+
+    @property
+    def capabilities(self) -> frozenset[DeviceCapability]:
+        """Return the static capabilities for this device identity."""
+        profile = self.profile
+        return profile.capabilities if profile is not None else frozenset()
+
 
 @dataclass(slots=True)
 class UltraSession:
@@ -35,6 +92,8 @@ class UltraSession:
     command_device_type: int = 0
     command_message_type: int = 0
     command_sequence: int = 0
+    peripheral_dids: dict[int, str] = field(default_factory=dict)
+    ultra1_probe: bool | None = None
     auth_status: str = "new"
     auth_error: str = ""
     last_auth_at: datetime | None = None
@@ -48,6 +107,18 @@ class UltraEnvironmentState:
     device_id: str
     values: dict[str, int | float | bool]
     available_fields: frozenset[str]
+    received_at: datetime
+
+
+@dataclass(frozen=True, slots=True)
+class EmotionPresenceState:
+    """Locally reported eMotion presence-sensor state."""
+
+    device_id: str
+    occupied: bool
+    absence_delay: int
+    sensitivity: int
+    firmware_version: int
     received_at: datetime
 
 
@@ -147,3 +218,39 @@ class UltraPositionSubscriptionState:
     latest_update: UltraPositionUpdate | None = None
     last_subscribed_at: datetime | None = None
     last_error: str | None = None
+
+
+PID_BLE_MINI_REMOTE = "00000000000000000000000075150100"
+
+
+class MiniRemoteKey(StrEnum):
+    """Logical keys emitted by the BLE-M3 mini remote."""
+
+    UP = "up"
+    DOWN = "down"
+    LEFT = "left"
+    RIGHT = "right"
+    OK = "ok"
+    POWER = "power"
+
+
+@dataclass(slots=True)
+class MiniRemoteDevice:
+    """Discovered BLE-M3 mini remote device."""
+
+    address: str
+    name: str = "BLE-M3"
+    rssi: int | None = None
+    model: str = "BLE-M3"
+    pid: str = PID_BLE_MINI_REMOTE
+
+
+@dataclass(frozen=True, slots=True)
+class MiniRemoteKeyEvent:
+    """Key press event decoded from a BLE-M3 HID notification."""
+
+    address: str
+    key: MiniRemoteKey
+    raw_value: int
+    report_id: int
+    received_at: datetime
