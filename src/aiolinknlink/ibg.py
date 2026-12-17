@@ -1350,7 +1350,7 @@ def _normalize_water_cooled_chiller_state(payload: dict[str, Any]) -> dict[str, 
     return values
 
 
-def _normalize_modbus_diagnostics(payload: dict[str, Any], values: dict[str, int | float | str]) -> None:
+def _normalize_modbus_diagnostics(payload: dict[str, Any], values: dict[str, Any]) -> None:
     """Copy reviewed Modbus result and device-name diagnostics."""
     for key in ("modbusreadresult", "modbuswriteresult"):
         raw = payload.get(key)
@@ -1401,9 +1401,10 @@ def _normalize_smart_breaker_state(payload: dict[str, Any]) -> dict[str, bool | 
     for key in ("modbusreadresult", "modbuswriteresult"):
         raw = payload.get(key)
         if isinstance(raw, int) and not isinstance(raw, bool) and raw in result_states:
-            values[key] = result_states[raw]
+            result = result_states[raw]
+            values[key] = result
             if key == "modbusreadresult":
-                read_result = values[key]
+                read_result = result
 
     # A failed physical-state poll leaves pwr_state/state at their default.
     # Restore the last confirmed command instead of reporting the breaker as off.
