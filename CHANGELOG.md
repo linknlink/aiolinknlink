@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.19.16 - 2026-12-17
+
+- Align the HACS integration with current Home Assistant validation: set
+  manifest categories to climate, hubs and protocols, and sensors, and move
+  event type translations to `state_attributes.event_type.state`.
+- Fix strict type checks for optional Bluetooth imports, Modbus diagnostics,
+  and Python 3.14 so HACS and hassfest CI pass.
+
 ## 0.19.15 - 2026-12-14
 
 - Bundle local LinknLink brand assets under `custom_components/linknlink/brand/`
