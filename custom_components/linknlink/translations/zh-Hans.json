@@ -639,64 +639,100 @@
       },
       "esensor_key": {
         "name": "按键",
-        "event_type": {
-          "pressed": "按下",
-          "double_pressed": "双击",
-          "long_pressed": "长按"
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "pressed": "按下",
+              "double_pressed": "双击",
+              "long_pressed": "长按"
+            }
+          }
         }
       },
       "esensor_gen1_key": {
         "name": "按键",
-        "event_type": {
-          "pressed": "按下",
-          "double_pressed": "双击"
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "pressed": "按下",
+              "double_pressed": "双击"
+            }
+          }
         }
       },
       "scene_key_1": {
         "name": "场景按键1",
-        "event_type": {
-          "pressed": "按下"
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "pressed": "按下"
+            }
+          }
         }
       },
       "scene_key_2": {
         "name": "场景按键2",
-        "event_type": {
-          "pressed": "按下"
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "pressed": "按下"
+            }
+          }
         }
       },
       "scene_key_3": {
         "name": "场景按键3",
-        "event_type": {
-          "pressed": "按下"
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "pressed": "按下"
+            }
+          }
         }
       },
       "scene_key_4": {
         "name": "场景按键4",
-        "event_type": {
-          "pressed": "按下"
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "pressed": "按下"
+            }
+          }
         }
       },
       "scene_key_5": {
         "name": "场景按键5",
-        "event_type": {
-          "pressed": "按下"
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "pressed": "按下"
+            }
+          }
         }
       },
       "scene_key_6": {
         "name": "场景按键6",
-        "event_type": {
-          "pressed": "按下"
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "pressed": "按下"
+            }
+          }
         }
       },
       "ble_mini_remote_key": {
         "name": "按键",
-        "event_type": {
-          "up": "上键",
-          "down": "下键",
-          "left": "左键",
-          "right": "右键",
-          "ok": "确认键",
-          "power": "电源键"
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "up": "上键",
+              "down": "下键",
+              "left": "左键",
+              "right": "右键",
+              "ok": "确认键",
+              "power": "电源键"
+            }
+          }
         }
       }
     },

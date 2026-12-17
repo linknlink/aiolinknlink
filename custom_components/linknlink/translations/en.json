@@ -639,64 +639,100 @@
       },
       "esensor_key": {
         "name": "Key",
-        "event_type": {
-          "pressed": "Pressed",
-          "double_pressed": "Double pressed",
-          "long_pressed": "Long pressed"
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "pressed": "Pressed",
+              "double_pressed": "Double pressed",
+              "long_pressed": "Long pressed"
+            }
+          }
         }
       },
       "esensor_gen1_key": {
         "name": "Key",
-        "event_type": {
-          "pressed": "Pressed",
-          "double_pressed": "Double pressed"
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "pressed": "Pressed",
+              "double_pressed": "Double pressed"
+            }
+          }
         }
       },
       "scene_key_1": {
         "name": "Scene button 1",
-        "event_type": {
-          "pressed": "Pressed"
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "pressed": "Pressed"
+            }
+          }
         }
       },
       "scene_key_2": {
         "name": "Scene button 2",
-        "event_type": {
-          "pressed": "Pressed"
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "pressed": "Pressed"
+            }
+          }
         }
       },
       "scene_key_3": {
         "name": "Scene button 3",
-        "event_type": {
-          "pressed": "Pressed"
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "pressed": "Pressed"
+            }
+          }
         }
       },
       "scene_key_4": {
         "name": "Scene button 4",
-        "event_type": {
-          "pressed": "Pressed"
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "pressed": "Pressed"
+            }
+          }
         }
       },
       "scene_key_5": {
         "name": "Scene button 5",
-        "event_type": {
-          "pressed": "Pressed"
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "pressed": "Pressed"
+            }
+          }
         }
       },
       "scene_key_6": {
         "name": "Scene button 6",
-        "event_type": {
-          "pressed": "Pressed"
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "pressed": "Pressed"
+            }
+          }
         }
       },
       "ble_mini_remote_key": {
         "name": "Button",
-        "event_type": {
-          "up": "Up",
-          "down": "Down",
-          "left": "Left",
-          "right": "Right",
-          "ok": "OK",
-          "power": "Power"
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "up": "Up",
+              "down": "Down",
+              "left": "Left",
+              "right": "Right",
+              "ok": "OK",
+              "power": "Power"
+            }
+          }
         }
       }
     },
