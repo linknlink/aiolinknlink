@@ -116,7 +116,8 @@ class UltraLocalUDPProtocol(asyncio.DatagramProtocol):
             try:
                 self._transport.sendto(packet, (target_ip, target_port))
                 try:
-                    return await asyncio.wait_for(pending, timeout)
+                    response: bytes = await asyncio.wait_for(pending, timeout)
+                    return response
                 except TimeoutError as err:
                     raise dna.DNAError(f"timeout waiting for DNA response from {target_ip}:{target_port}") from err
             finally:

@@ -23,7 +23,7 @@ from .protocol.ble_remote import (
 )
 
 if TYPE_CHECKING:
-    from bleak.backends.device import BLEDevice  # type: ignore[import-not-found]
+    from bleak.backends.device import BLEDevice
 else:
     BLEDevice = Any
 
@@ -436,7 +436,7 @@ async def _safe_disconnect(client: BleakClientLike) -> None:
 
 def _import_bleak() -> Any:
     try:
-        import bleak  # type: ignore[import-not-found]
+        import bleak
     except ImportError as err:
         raise MiniRemoteDependencyError("bleak is required for BLE-M3 support; install aiolinknlink[ble]") from err
     return bleak
@@ -444,7 +444,7 @@ def _import_bleak() -> Any:
 
 def _import_bleak_retry_connector() -> Any:
     try:
-        import bleak_retry_connector  # type: ignore[import-not-found]
+        import bleak_retry_connector
     except ImportError as err:
         raise MiniRemoteDependencyError(
             "bleak-retry-connector is required for retry connections; install aiolinknlink[ble]"
